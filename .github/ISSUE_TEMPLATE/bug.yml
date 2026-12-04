@@ -1,0 +1,29 @@
+name: Algo não funcionou
+description: Erro ao ler a exportação, story estranho ou visual quebrado.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Nunca cole mensagens, nomes ou contatos reais.** Descreva com dados inventados."
+  - type: dropdown
+    id: fonte
+    attributes:
+      label: Fonte
+      options: [WhatsApp Android, WhatsApp iPhone, Instagram, Contatos (.vcf), Contatos (.csv)]
+    validations: {required: true}
+  - type: textarea
+    id: comando
+    attributes:
+      label: Comando e saída
+      description: O comando que você rodou e o que apareceu no terminal (a saída do `diagnostico` ajuda muito e só tem números).
+      render: text
+    validations: {required: true}
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava
+  - type: input
+    id: ambiente
+    attributes:
+      label: Sistema e versão do Python
+      placeholder: macOS 15, Python 3.12

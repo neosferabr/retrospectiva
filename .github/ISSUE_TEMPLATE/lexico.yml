@@ -1,0 +1,21 @@
+name: Termo faltando no filtro
+description: Uma palavra ou emoji que deveria (ou não deveria) ser bloqueado.
+labels: [guardrails]
+body:
+  - type: input
+    id: termo
+    attributes:
+      label: Termo
+    validations: {required: true}
+  - type: dropdown
+    id: categoria
+    attributes:
+      label: Categoria
+      options: [palavrões, sexo, ofensas e bullying, política, religião, drogas e apostas, bebida, violência, brigas, luto e saúde, dinheiro, "falso positivo (não deveria bloquear)"]
+    validations: {required: true}
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Motivo
+      description: Por que entra (ou sai)? Pode gerar falso positivo com nomes ou palavras comuns?
+    validations: {required: true}

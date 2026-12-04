@@ -1,0 +1,19 @@
+# Seus dados nunca entram no git
+saida/
+exemplos/dados/
+*.zip
+*.vcf
+*.txt
+!retrospectiva/guardrails/lexicos/*.txt
+!requirements*.txt
+_chat.txt
+
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.DS_Store
+.claude/settings.local.json
+.claude/launch.json

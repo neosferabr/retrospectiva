@@ -1,0 +1,27 @@
+# Bebida alcoólica. Bloqueada por padrão; liberável com --liberar alcool.
+cerveja*
+breja*
+cachaca*
+pinga
+vodka
+vodca
+whisky
+uisque
+gin
+tequila
+caipirinha*
+caipiroska
+bebad*
+porre
+ressaca
+beber
+bebi
+bebida*
+bebedeira
+open bar
+chopp
+chope
+drink
+drinks
+vinho*
+cachaceir*

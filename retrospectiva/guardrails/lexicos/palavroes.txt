@@ -1,0 +1,66 @@
+# Palavrões e xingamentos genéricos. Sempre bloqueados.
+# Formato: um termo por linha. "*" no fim = qualquer palavra que comece assim.
+# A comparação ignora acentos, maiúsculas, letras repetidas e leetspeak (p0rr4).
+porr*
+caralh*
+carai
+caraio
+krl
+crl
+krai
+merd*
+bost*
+put*
+pqp
+pqpp
+fdp
+vsf
+tnc
+tmnc
+vtnc
+vtmnc
+vai tomar no cu
+tomar no cu
+cu
+cus
+cuzao
+cuzona
+foda
+fodas
+foda se
+fodase
+fodeu
+foder
+fodido
+fodida
+fudeu
+fuder
+fudido
+fudida
+fodendo
+desgraç*
+arrombad*
+cacete
+cacetada
+buceta*
+bct
+piroca*
+babaca*
+otari*
+escrot*
+filho da puta
+filha da puta
+fila da puta
+vagabund*
+corno*
+chifrud*
+merdinha
+bosta
+cagad*
+cagar
+caguei
+mijar
+vai se foder
+vai se fuder
+vai a merda
+vai pro inferno

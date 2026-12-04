@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Algo sensível apareceu num story (privado)
+    url: https://github.com/neosferabr/retrospectiva/security/advisories/new
+    about: Use o reporte privado. Nunca anexe conversas reais.
+  - name: Passo a passo
+    url: https://neosferabr.github.io/retrospectiva/#passo-a-passo
+    about: Como exportar e gerar a sua retrospectiva.

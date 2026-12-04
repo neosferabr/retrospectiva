@@ -1,0 +1,23 @@
+name: Ideia
+description: Novo mood, nova métrica, nova fonte.
+labels: [ideia]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: A ideia
+    validations: {required: true}
+  - type: textarea
+    id: contrato
+    attributes:
+      label: Contrato
+      description: Que dados precisa, qual o mínimo para aparecer e o que fazer se faltar?
+  - type: checkboxes
+    id: cuidado
+    attributes:
+      label: Cuidados
+      options:
+        - label: Não cria métrica negativa por pessoa ("quem menos fala", "quem some").
+          required: true
+        - label: Roda sem servidor e sem dependências.
+          required: true

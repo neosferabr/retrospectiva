@@ -1,0 +1,50 @@
+# Religião e fé. Bloqueada por padrão; pode ser liberada com --liberar religiao
+# (muito comum em grupos de família, que pedem "amém" no resumo).
+deus
+jesus
+cristo
+amem
+igreja*
+culto
+missa
+pastor*
+padre*
+oracao
+oracoes
+orar
+orando
+reza
+rezar
+rezando
+biblia
+versiculo*
+salmo*
+gloria a deus
+gracas a deus
+aleluia
+deus abencoe
+abencoe
+abencoad*
+bencao
+benca
+fe em deus
+espirito santo
+umbanda
+candomble
+macumba*
+orixa*
+terreiro
+espirita*
+kardec
+evangelic*
+catolic*
+crente*
+dizimo
+pecado*
+inferno
+diabo
+satanas
+demonio*
+nossa senhora
+senhor jesus
+oxala

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Retrospectiva · seu ano em 7 stories</title>
+<meta name="description" content="Crie a retrospectiva do seu grupo de WhatsApp, do seu Instagram ou da sua agenda. Roda no seu computador, com guardrails antibullying. Open source (MIT) da Neosfera.">
+<meta property="og:title" content="Retrospectiva · seu ano em 7 stories">
+<meta property="og:description" content="Do seu grupo, do seu jeito, sem sair do seu computador. Open source da Neosfera.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://neosferabr.github.io/retrospectiva/">
+<meta name="theme-color" content="#5A3CF0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235A3CF0'/%3E%3Crect x='22' y='16' width='56' height='68' rx='10' fill='none' stroke='%23fff' stroke-width='8'/%3E%3Cpath d='M34 30h12M54 30h12' stroke='%23FFE600' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:ital,opsz,wght@1,9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F2F1EE; --surface:#FFFFFF; --sunk:#E9E7E2; --fg:#1C1A24; --muted:#615D6E; --line:#DCD9E2;
+  --accent:#5A3CF0; --accent-fg:#FFFFFF; --hot:#FF2E93; --sun:#FFE600;
+  --ui:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111017; --surface:#1A1922; --sunk:#16151D; --fg:#EEECF4; --muted:#A29EAF; --line:#2C2A37; --accent:#A496FF; --accent-fg:#14121C; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111017; --surface:#1A1922; --sunk:#16151D; --fg:#EEECF4; --muted:#A29EAF; --line:#2C2A37; --accent:#A496FF; --accent-fg:#14121C; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--ui); font-size:17px; line-height:1.55}
+a{color:inherit}
+.wrap{max-width:1160px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left,0px))}
+.lbl{font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+h1,h2,h3{letter-spacing:-.025em; line-height:1.02; margin:0; text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,54px); font-weight:800}
+h3{font-size:21px; font-weight:700; letter-spacing:-.015em}
+p{margin:0}
+.muted{color:var(--muted)}
+section{padding:88px 0; border-top:1px solid var(--line)}
+.shead{display:flex; flex-direction:column; gap:14px; max-width:760px; margin-bottom:40px}
+.shead p{font-size:19px; color:var(--muted)}
+
+/* nav */
+nav.top{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex; align-items:center; justify-content:space-between; gap:16px; height:60px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; text-decoration:none; letter-spacing:-.02em}
+.brand i{width:26px; height:26px; border-radius:7px; background:var(--accent); display:grid; place-items:center}
+.brand i::after{content:""; width:12px; height:15px; border:2.5px solid #fff; border-radius:3px}
+.navl{display:flex; gap:22px; align-items:center; font-size:15px}
+.navl a{text-decoration:none; color:var(--muted)}
+.navl a:hover{color:var(--fg)}
+@media (max-width:760px){.navl .hide-s{display:none}}
+
+.btn{display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:12px 20px; font:600 16px var(--ui); text-decoration:none; border:1px solid var(--line); background:var(--surface); color:var(--fg); cursor:pointer}
+.btn:hover{border-color:var(--fg)}
+.btn.pri{background:var(--accent); color:var(--accent-fg); border-color:var(--accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 14px; font-size:14px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+
+/* hero */
+.hero{padding:64px 0 88px; border-top:0}
+.hero .wrap{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:56px; align-items:center}
+@media (max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(46px,7.4vw,98px); font-weight:800; letter-spacing:-.04em; line-height:.92}
+.hero h1 em{font-family:"Fraunces", Georgia, serif; font-style:italic; font-weight:700; color:var(--accent); letter-spacing:-.03em}
+.hero .lede{font-size:clamp(19px,2vw,22px); color:var(--muted); margin-top:22px; max-width:34ch}
+.hero .ctas{display:flex; flex-wrap:wrap; gap:10px; margin-top:30px}
+.facts{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:30px; font-family:var(--mono); font-size:13px; color:var(--muted)}
+.facts b{color:var(--fg); font-weight:500}
+.phone{justify-self:center; width:min(340px,82vw); aspect-ratio:9/16; border-radius:34px; padding:10px; background:#0E0D13; box-shadow:0 30px 80px -30px rgba(40,20,120,.45), 0 0 0 1px var(--line)}
+.phone iframe{width:100%; height:100%; border:0; border-radius:26px; display:block; background:#000}
+.mood-switch{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:16px}
+.mood-switch button{font:500 13px var(--mono); border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:999px; padding:5px 11px; cursor:pointer}
+.mood-switch button[aria-pressed="true"]{background:var(--fg); color:var(--bg); border-color:var(--fg)}
+.hero-side{display:flex; flex-direction:column; align-items:center}
+
+/* fontes */
+.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+@media (max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:24px; display:flex; flex-direction:column; gap:12px}
+.card .ico{width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:22px}
+.card ul{margin:0; padding-left:18px; color:var(--muted); font-size:15.5px; display:flex; flex-direction:column; gap:4px}
+
+/* moods */
+.moods{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px}
+.mood{text-decoration:none; border-radius:18px; overflow:hidden; border:1px solid var(--line); background:var(--surface); display:flex; flex-direction:column}
+.mood .sw{aspect-ratio:9/12; padding:16px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; position:relative}
+.mood .sw b{font-size:clamp(20px,2.2vw,26px); line-height:.95; letter-spacing:-.02em; overflow-wrap:anywhere}
+.mood .sw span{font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; opacity:.85}
+.mood .meta{padding:12px 14px; font-size:14px; color:var(--muted); display:flex; justify-content:space-between; gap:8px}
+.mood:hover{border-color:var(--fg)}
+.mood .dots{position:absolute; top:14px; left:16px; display:flex; gap:4px}
+.mood .dots i{width:12px; height:12px; border-radius:50%}
+
+/* espinha */
+.spine{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; counter-reset:s}
+@media (max-width:900px){.spine{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spine div{border-top:3px solid var(--fg); padding-top:12px; display:flex; flex-direction:column; gap:4px}
+.spine div::before{counter-increment:s; content:"0" counter(s); font-family:var(--mono); font-size:12px; color:var(--accent)}
+.spine b{font-size:17px}
+.spine span{font-size:14px; color:var(--muted)}
+
+/* guardrails */
+.layers{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px}
+@media (max-width:900px){.layers{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:560px){.layers{grid-template-columns:minmax(0,1fr)}}
+.layer{border-radius:18px; padding:22px; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; gap:10px}
+.layer .n{font-family:"Anton", Impact, sans-serif; font-size:44px; line-height:1; color:var(--accent)}
+.layer p{font-size:15.5px; color:var(--muted)}
+.cats{display:flex; flex-wrap:wrap; gap:8px; margin-top:28px}
+.cat{font-size:14px; border-radius:999px; padding:5px 12px; border:1px solid var(--line); background:var(--surface)}
+.cat.x{text-decoration:line-through; text-decoration-thickness:1.5px}
+.cat.c{border-style:dashed}
+.cat.l{border-color:var(--accent); color:var(--accent)}
+.legend{display:flex; flex-wrap:wrap; gap:18px; margin-top:14px; font-size:14px; color:var(--muted)}
+.demo-filter{margin-top:36px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px}
+@media (max-width:760px){.demo-filter{grid-template-columns:minmax(0,1fr)}}
+.demo-filter .side{background:var(--sunk); border-radius:18px; padding:20px; font-family:var(--mono); font-size:14px; display:flex; flex-direction:column; gap:8px}
+.demo-filter .side .t{font-family:var(--ui); font-weight:700; font-size:15px}
+.strike{opacity:.55; text-decoration:line-through}
+.ok{color:var(--accent)}
+
+/* passo a passo */
+.tabs{display:inline-flex; border:1px solid var(--line); border-radius:999px; padding:4px; background:var(--surface); margin-bottom:28px; flex-wrap:wrap}
+.tabs button{border:0; background:none; border-radius:999px; padding:9px 18px; font:600 15px var(--ui); color:var(--fg); cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg); color:var(--bg)}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; counter-reset:p}
+.step{display:grid; grid-template-columns:56px minmax(0,1fr); gap:18px; background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:22px}
+.step::before{counter-increment:p; content:counter(p); width:44px; height:44px; border-radius:50%; background:var(--accent); color:var(--accent-fg); display:grid; place-items:center; font:800 20px var(--ui)}
+.step .body{display:flex; flex-direction:column; gap:10px; min-width:0}
+.step p{color:var(--muted)}
+.subtabs{display:flex; flex-wrap:wrap; gap:6px}
+.subtabs button{font:500 13px var(--mono); border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:999px; padding:5px 12px; cursor:pointer}
+.subtabs button[aria-selected="true"]{border-color:var(--accent); color:var(--accent)}
+.path{font-size:15.5px; display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.path span{background:var(--sunk); border-radius:8px; padding:2px 9px}
+.path i{font-style:normal; color:var(--muted)}
+.code{position:relative; background:#14121C; color:#EDEAF7; border-radius:14px; padding:16px 18px; font:14px/1.6 var(--mono); white-space:pre-wrap; word-break:break-word; margin:0}
+.code .c{color:#8F8AA3}
+.copy{position:absolute; top:10px; right:10px; font:500 12px var(--mono); background:#2A2736; color:#EDEAF7; border:0; border-radius:8px; padding:5px 10px; cursor:pointer}
+.copy:hover{background:#3A3650}
+.note{font-size:14.5px; background:color-mix(in srgb, var(--accent) 9%, var(--surface)); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius:14px; padding:12px 14px; color:var(--fg)}
+[hidden]{display:none !important}
+
+/* privacidade */
+.two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:20px; padding:26px; border:1px solid var(--line); background:var(--surface); display:flex; flex-direction:column; gap:12px}
+.box ul{margin:0; padding-left:20px; color:var(--muted); display:flex; flex-direction:column; gap:6px; font-size:16px}
+
+/* neosfera */
+.neo{background:var(--fg); color:var(--bg); border-top:0}
+.neo .lbl{color:color-mix(in srgb, var(--bg) 65%, transparent)}
+.neo h2 em{font-family:"Fraunces", Georgia, serif; font-style:italic; color:var(--sun)}
+.process{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:color-mix(in srgb, var(--bg) 18%, transparent); border-radius:20px; overflow:hidden; margin-top:40px}
+@media (max-width:860px){.process{grid-template-columns:minmax(0,1fr)}}
+.process div{background:var(--fg); padding:24px; display:flex; flex-direction:column; gap:8px}
+.process b{font-size:19px}
+.process span{font-size:15px; color:color-mix(in srgb, var(--bg) 70%, transparent)}
+.process .k{font-family:var(--mono); font-size:12px; color:var(--sun)}
+.neo .btn{background:transparent; color:var(--bg); border-color:color-mix(in srgb, var(--bg) 35%, transparent)}
+.neo .btn.pri{background:var(--sun); color:#14121C; border-color:var(--sun)}
+
+/* faq */
+details{border-bottom:1px solid var(--line); padding:18px 0}
+summary{cursor:pointer; font-weight:700; font-size:19px; list-style:none; display:flex; justify-content:space-between; gap:16px}
+summary::after{content:"+"; font-family:var(--mono); color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px; color:var(--muted); max-width:72ch}
+
+footer{padding:40px 0 60px; border-top:1px solid var(--line); font-size:14px; color:var(--muted)}
+footer .wrap{display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="#topo"><i aria-hidden="true"></i>Retrospectiva</a>
+    <div class="navl">
+      <a class="hide-s" href="#moods">Moods</a>
+      <a class="hide-s" href="#guardrails">Guardrails</a>
+      <a href="#passo-a-passo">Passo a passo</a>
+      <a class="btn sm" href="https://github.com/neosferabr/retrospectiva">★ GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="wrap">
+    <div>
+      <div class="lbl">Open source · MIT · uma iniciativa Neosfera</div>
+      <h1 style="margin-top:16px">Seu ano em <em>7 stories.</em></h1>
+      <p class="lede">A retrospectiva do seu grupo de WhatsApp, do seu Instagram ou da sua agenda. Feita no seu computador. Sem expor ninguém.</p>
+      <div class="ctas">
+        <a class="btn pri" href="#passo-a-passo">Criar a minha</a>
+        <a class="btn" href="#moods">Ver exemplos</a>
+      </div>
+      <div class="facts"><span><b>0</b> servidores</span><span><b>0</b> dependências</span><span><b>7</b> moods</span><span><b>4</b> camadas de guardrail</span></div>
+    </div>
+    <div class="hero-side">
+      <div class="phone"><iframe id="demo" title="Exemplo de retrospectiva animada" src="exemplos/galera.html?embed" loading="eager"></iframe></div>
+      <div class="mood-switch" id="switch" role="group" aria-label="Trocar o exemplo"></div>
+    </div>
+  </div>
+</header>
+
+<section id="fontes">
+  <div class="wrap">
+    <div class="shead">
+      <div class="lbl">De onde vem</div>
+      <h2>Três arquivos que você já tem.</h2>
+      <p>Todos saem de exportações oficiais, que você mesmo baixa. O programa lê o arquivo no seu computador e devolve um HTML animado.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="ico" style="background:#DFF8E7">💬</div><h3>Grupos e conversas do WhatsApp</h3>
+        <ul><li>Quanto vocês conversaram e quando</li><li>Bordões, emojis e o “kkkk” do ano</li><li>A semana que ninguém parou de falar</li><li>A personalidade do grupo</li></ul></div>
+      <div class="card"><div class="ico" style="background:#FFE4EF">🔖</div><h3>O que você salvou no Instagram</h3>
+        <ul><li>Quantos posts você salvou e curtiu</li><li>O horário em que você mais salva</li><li>Suas obsessões e coleções</li><li>Seu perfil de curadoria</li></ul></div>
+      <div class="card"><div class="ico" style="background:#FFF1CC">📇</div><h3>Sua agenda de contatos</h3>
+        <ul><li>Em que estados sua agenda mora (pelo DDD)</li><li>Quantas tias, pedreiros e “não atender”</li><li>O mês com mais aniversários</li><li>Nenhum nome aparece</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="moods">
+  <div class="wrap">
+    <div class="shead">
+      <div class="lbl">Moods</div>
+      <h2>Mesma história, sete caras.</h2>
+      <p>O mood muda a paleta, a tipografia e a física do movimento. Família quica, Galera bate, Trabalho corta reto, Dupla desfoca, Comunidade se junta. Clique para ver um exemplo com dados fictícios.</p>
+    </div>
+    <div class="moods" id="moodGrid"></div>
+    <div style="margin-top:48px">
+      <div class="lbl" style="margin-bottom:14px">A espinha fixa: todo mood conta nesta ordem</div>
+      <div class="spine">
+        <div><b>Abertura</b><span>É o nosso grupo?</span></div>
+        <div><b>O número</b><span>Quanto a gente conversou?</span></div>
+        <div><b>O ritmo</b><span>Como a gente funciona?</span></div>
+        <div><b>A voz</b><span>Como a gente fala?</span></div>
+        <div><b>O momento</b><span>O que marcou o ano?</span></div>
+        <div><b>A personalidade</b><span>Quem somos juntos?</span></div>
+        <div><b>O resumo</b><span>O que eu posto?</span></div>
+      </div>
+      <p class="muted" style="margin-top:18px;font-size:15px">Cada story tem um contrato: os dados de que precisa, o mínimo para aparecer e o que fazer se faltar (pular ou substituir). Quer ver os templates por dentro? Abra o <a href="estudio/">estúdio de templates</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="guardrails">
+  <div class="wrap">
+    <div class="shead">
+      <div class="lbl">Guardrails</div>
+      <h2>Retrospectiva boa é a que ninguém se arrepende de postar.</h2>
+      <p>Grupo de WhatsApp tem de tudo: zoeira pesada, política, briga, luto. Nada disso vira story. Quatro camadas, nesta ordem, e na dúvida o sistema bloqueia.</p>
+    </div>
+    <div class="layers">
+      <div class="layer"><span class="n">1</span><h3>Dados pessoais saem primeiro</h3><p>Telefone, e-mail, CPF, CNPJ, CEP, links e @menções são apagados antes de qualquer conta.</p></div>
+      <div class="layer"><span class="n">2</span><h3>Mensagem sensível sai inteira</h3><p>Se uma mensagem cai numa categoria bloqueada, ela some dos tops, dos bordões e dos momentos. Só conta no total. Pega “porraaa”, “p0rr4”, “pqp”.</p></div>
+      <div class="layer"><span class="n">3</span><h3>Ninguém é exposto</h3><p>Nomes nunca viram “palavra do ano”. No modo Vitrine, nenhum nome aparece. Não existe métrica de “quem menos fala” ou “quem some”, nem no código.</p></div>
+      <div class="layer"><span class="n">4</span><h3>Auditoria antes de gravar</h3><p>Tudo o que vai para a tela é varrido de novo. Se algo sensível escapou, a geração falha e nada é gravado.</p></div>
+    </div>
+    <div class="cats">
+      <span class="cat x">palavrões</span><span class="cat x">sexo e piadas picantes</span><span class="cat x">ofensas e bullying</span><span class="cat x">política</span><span class="cat x">drogas e apostas</span><span class="cat x">violência</span>
+      <span class="cat x l">religião</span><span class="cat x l">bebida</span>
+      <span class="cat c">luto e saúde</span><span class="cat c">brigas e climão</span><span class="cat c">dinheiro e dívidas</span>
+    </div>
+    <div class="legend"><span>riscado = bloqueado</span><span style="color:var(--accent)">roxo = você pode liberar (ex.: “amém” no grupo da família)</span><span>tracejado = cuidado: nunca vira destaque, e a semana de um luto é pulada</span></div>
+    <div class="demo-filter">
+      <div class="side"><span class="t">O que estava no grupo</span>
+        <span>“bom dia família ☀️”</span><span class="strike">“pqp esse trânsito”</span><span class="strike">“me liga no (11) 9••••-••••”</span><span class="strike">“quem vai votar em quem”</span><span class="strike">“descanse em paz, vô”</span><span>“churrasco no sábado”</span><span class="strike">“cala a boca, ••••”</span></div>
+      <div class="side"><span class="t">O que vira story</span>
+        <span class="ok">“bom dia” foi a frase do ano</span><span class="ok">A semana do churrasco de julho</span><span class="ok">❤️ e 🙏 dividiram o pódio</span><span class="muted">a semana do luto foi pulada por cuidado</span><span class="muted">filtro ativo: 1.539 mensagens sensíveis ficaram fora dos tops</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="passo-a-passo">
+  <div class="wrap">
+    <div class="shead">
+      <div class="lbl">Passo a passo</div>
+      <h2>Crie a sua em 10 minutos.</h2>
+      <p>O jeito mais fácil é pedir para o Claude: ele baixa o projeto, roda tudo no seu computador e abre o resultado. Prefere terminal? Também dá.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Como criar">
+      <button role="tab" aria-selected="true" aria-controls="via-claude" id="t-claude">Com o Claude</button>
+      <button role="tab" aria-selected="false" aria-controls="via-terminal" id="t-term">No terminal</button>
+    </div>
+
+    <ol class="steps" id="exportar-bloco">
+      <li class="step"><div class="body">
+        <h3>Exporte seus dados</h3>
+        <div class="subtabs" role="tablist" aria-label="Fonte">
+          <button role="tab" aria-selected="true" data-x="wa-and">WhatsApp · Android</button>
+          <button role="tab" aria-selected="false" data-x="wa-ios">WhatsApp · iPhone</button>
+          <button role="tab" aria-selected="false" data-x="ig">Instagram</button>
+          <button role="tab" aria-selected="false" data-x="ct">Contatos</button>
+        </div>
+        <div data-p="wa-and" class="path"><span>abra o grupo</span><i>›</i><span>⋮</span><i>›</i><span>Mais</span><i>›</i><span>Exportar conversa</span><i>›</i><span>Sem mídia</span><i>›</i><span>mande para o seu e-mail ou Drive e baixe no computador</span></div>
+        <div data-p="wa-ios" class="path" hidden><span>abra o grupo</span><i>›</i><span>toque no nome do grupo</span><i>›</i><span>Exportar conversa</span><i>›</i><span>Sem mídia</span><i>›</i><span>salve em Arquivos ou mande por AirDrop para o Mac</span></div>
+        <div data-p="ig" class="path" hidden><span>Perfil</span><i>›</i><span>☰</span><i>›</i><span>Central de Contas</span><i>›</i><span>Suas informações e permissões</span><i>›</i><span>Baixar suas informações</span><i>›</i><span>Algumas das suas informações: Salvos e Curtidas</span><i>›</i><span>Formato <b>JSON</b>, período: último ano</span></div>
+        <div data-p="ct" class="path" hidden><span>iPhone: Contatos › Listas › segure “Todos os Contatos” › Exportar</span><i>ou</i><span>Android: Contatos › Corrigir e gerenciar › Exportar para arquivo</span><i>ou</i><span>contacts.google.com › Exportar › vCard</span></div>
+        <p>Deixe o arquivo na pasta <b>Downloads</b>. Você não precisa abrir nem descompactar nada.</p>
+      </div></li>
+    </ol>
+
+    <ol class="steps" id="via-claude" role="tabpanel" aria-labelledby="t-claude" style="margin-top:14px; counter-reset:p 1">
+      <li class="step"><div class="body">
+        <h3>Abra o Claude no computador</h3>
+        <p>Instale o app do Claude para desktop em <a href="https://claude.ai/download">claude.ai/download</a> e entre na aba <b>Code</b> (o Claude Code). Escolha uma pasta de trabalho, como Documentos. O Claude Code faz parte dos planos pagos do Claude.</p>
+      </div></li>
+      <li class="step"><div class="body">
+        <h3>Cole este pedido</h3>
+        <pre class="code" id="p1">Clone https://github.com/neosferabr/retrospectiva, entre na pasta e use a skill criar-retrospectiva com o arquivo "Conversa do WhatsApp com NOME DO GRUPO" que está nos meus Downloads. Modo vitrine.</pre>
+        <p>Troque o nome do arquivo pelo seu. Para Instagram: <i>“...com o arquivo instagram-....zip”</i>. Para agenda: <i>“...com o arquivo .vcf”</i>.</p>
+      </div></li>
+      <li class="step"><div class="body">
+        <h3>Aprove os comandos</h3>
+        <p>O Claude vai pedir para rodar <code>git clone</code> e <code>python3 -m retrospectiva</code>. Primeiro ele faz uma triagem: confere o tamanho do arquivo, o período e o tipo de grupo, e conversa com você sobre o mood e o modo antes de gerar. As instruções do projeto proíbem que ele abra suas mensagens: quem lê o arquivo é o programa, no seu computador. O Claude só vê o resumo já filtrado (números e palavras que passaram nos guardrails).</p>
+        <div class="note">Família que fala “amém” o tempo todo? Peça <i>“libere religião”</i>. Quer mandar no próprio grupo, com os primeiros nomes? Peça <i>“modo grupo”</i>, e combine com o grupo antes de postar fora dele.</div>
+      </div></li>
+      <li class="step"><div class="body">
+        <h3>Poste</h3>
+        <p>O HTML abre no navegador. Pause no story que quiser e tire print, ou clique em <b>Tela cheia</b> e grave a tela. Use a hashtag do story de resumo e marque <b>@neosfera</b>.</p>
+      </div></li>
+    </ol>
+
+    <ol class="steps" id="via-terminal" role="tabpanel" aria-labelledby="t-term" style="margin-top:14px; counter-reset:p 1" hidden>
+      <li class="step"><div class="body">
+        <h3>Baixe o projeto</h3>
+        <p>Você precisa de Python 3.9 ou mais novo (já vem no Mac e na maioria dos Linux). Nenhuma dependência.</p>
+        <pre class="code" id="p2">git clone https://github.com/neosferabr/retrospectiva.git
+cd retrospectiva</pre>
+      </div></li>
+      <li class="step"><div class="body">
+        <h3>Gere</h3>
+        <pre class="code" id="p3"><span class="c"># Antes: entenda o grupo (tamanho, período, mood provável, temas sensíveis em %)</span>
+python3 -m retrospectiva diagnostico ~/Downloads/chat.zip
+
+<span class="c"># WhatsApp (o mood é detectado sozinho)</span>
+python3 -m retrospectiva whatsapp ~/Downloads/"Conversa do WhatsApp com Os Brabos.zip" --abrir
+
+<span class="c"># Família, com nomes, liberando religião</span>
+python3 -m retrospectiva whatsapp ~/Downloads/chat.zip --mood familia --modo grupo --liberar religiao --abrir
+
+<span class="c"># Instagram e agenda</span>
+python3 -m retrospectiva instagram ~/Downloads/instagram-voce.zip --abrir
+python3 -m retrospectiva contatos ~/Downloads/contatos.vcf --abrir</pre>
+      </div></li>
+      <li class="step"><div class="body">
+        <h3>Poste</h3>
+        <p>O resultado fica em <code>saida/</code>: um HTML único, que roda offline. Pause e tire print, ou use <b>Tela cheia</b> e grave a tela.</p>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="privacidade">
+  <div class="wrap">
+    <div class="shead">
+      <div class="lbl">Privacidade</div>
+      <h2>O que fica onde.</h2>
+      <p>Sem letra miúda.</p>
+    </div>
+    <div class="two">
+      <div class="box"><h3>No seu computador</h3><ul>
+        <li>O arquivo exportado e toda a leitura dele</li>
+        <li>Os filtros, as contas e a auditoria</li>
+        <li>O HTML final, que roda offline</li>
+        <li>Nenhum servidor da Neosfera recebe nada. Não existe servidor.</li></ul></div>
+      <div class="box"><h3>Se você usar o Claude</h3><ul>
+        <li>O Claude Code roda comandos no seu computador, mas o modelo de IA roda na nuvem da Anthropic.</li>
+        <li>Por isso o projeto instrui o Claude a nunca abrir a exportação, só a saída já filtrada: números, horários e palavras que passaram nos guardrails.</li>
+        <li>Quer zero IA no caminho? Use a aba “No terminal”. O resultado é o mesmo.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="neo" id="neosfera">
+  <div class="wrap">
+    <div class="shead">
+      <div class="lbl">Por trás do projeto</div>
+      <h2>Feito pela Neosfera, <em>do jeito que a gente faz inovação.</em></h2>
+      <p style="color:color-mix(in srgb, var(--bg) 72%, transparent)">A Neosfera é uma consultoria de inovação. A Retrospectiva é um presente para o Brasil e uma amostra do nosso processo: começar pela intenção, desenhar o contrato antes da tela, tratar privacidade como requisito e provar tudo com teste.</p>
+    </div>
+    <div class="process">
+      <div><span class="k">01 · intenção</span><b>Moods antes de telas</b><span>Cada mood nasce de uma intenção e de uma lista de cuidados. Família é afeto; Trabalho é reconhecimento sem ranking.</span></div>
+      <div><span class="k">02 · contrato</span><b>Contrato por story</b><span>O que cada story precisa, o mínimo para aparecer e o plano B. Nada de tela vazia, nada de dado inventado.</span></div>
+      <div><span class="k">03 · privacidade</span><b>Privacidade por padrão</b><span>Processamento local, modo Vitrine como padrão, nenhum dado bruto guardado.</span></div>
+      <div><span class="k">04 · segurança</span><b>Guardrails em camadas</b><span>Léxicos abertos e auditáveis em português, normalização de gírias e uma auditoria que pode dizer não.</span></div>
+      <div><span class="k">05 · qualidade</span><b>Testes de ponta a ponta</b><span>Conversas fictícias cheias de palavrão, política e um luto, e testes que provam que nada disso chega à tela.</span></div>
+      <div><span class="k">06 · abertura</span><b>Código aberto (MIT)</b><span>Copie, adapte, melhore. Novos moods, fontes e idiomas são bem-vindos.</span></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:36px">
+      <a class="btn pri" href="https://github.com/neosferabr/retrospectiva">★ Dar uma estrela no GitHub</a>
+      <a class="btn" href="https://github.com/neosferabr/retrospectiva/blob/main/CONTRIBUTING.md">Como contribuir</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="shead"><div class="lbl">Perguntas</div><h2>Dúvidas comuns.</h2></div>
+    <details><summary>Preciso pagar alguma coisa?</summary><p>O projeto é gratuito e open source (MIT). Pelo terminal, não precisa de nada além do Python. Pelo Claude, você usa o Claude Code, que faz parte dos planos pagos do Claude.</p></details>
+    <details><summary>Funciona com conversa de 2 pessoas?</summary><p>Sim. Vira o mood Dupla: o arco do dia de vocês, o dicionário da dupla e o dia em que mais conversaram.</p></details>
+    <details><summary>E se o grupo tiver pouca mensagem?</summary><p>Com menos de 300 mensagens ou 30 dias ativos, os stories de ritmo e de momento são pulados. Com menos de 30 mensagens no ano, não dá para gerar.</p></details>
+    <details><summary>Posso mostrar os nomes das pessoas?</summary><p>No modo Grupo, aparecem só primeiros nomes e só em fatos positivos (quem abre o dia, quem dá o boa-noite). Use para mandar no próprio grupo. Para redes sociais, o padrão é o modo Vitrine, sem nomes. Comunidade é sempre Vitrine, e Trabalho nunca mostra métrica individual.</p></details>
+    <details><summary>Dá para liberar palavrão ou política?</summary><p>Não. Só religião e bebida são liberáveis. O resto é bloqueado sempre, de propósito.</p></details>
+    <details><summary>O Instagram mostra as legendas dos posts?</summary><p>Não. A exportação traz só o @ de quem publicou e a data em que você salvou ou curtiu. Contas com termos sensíveis no nome e contas que você salvou menos de 3 vezes ficam fora dos tops.</p></details>
+    <details><summary>Achei uma palavra que deveria ser bloqueada.</summary><p>Abra uma issue ou um PR nos léxicos em <code>retrospectiva/guardrails/lexicos/</code>, explicando o motivo. Nunca anexe conversas reais.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Retrospectiva · open source (MIT) · uma iniciativa Neosfera</span>
+    <span>Dados de exemplo 100% fictícios. WhatsApp e Instagram são marcas de seus donos; este projeto não tem relação com eles.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+const MOODS=[
+ {k:'galera',n:'Galera',t:'Irreverente',c:['#FF2E93','#2F2BFF','#FFE600'],bg:'#140A33',fg:'#FFE600',f:'Anton, Impact, sans-serif',src:'WhatsApp'},
+ {k:'familia',n:'Família',t:'Afetivo e leve',c:['#F2462E','#FFD84D','#3A1638'],bg:'#F2462E',fg:'#FFF4E2',f:'Fraunces, Georgia, serif',src:'WhatsApp'},
+ {k:'trabalho',n:'Trabalho',t:'Leve e profissional',c:['#1F44FF','#E8EBF6','#FF5A1F'],bg:'#1F44FF',fg:'#FFFFFF',f:'"Bricolage Grotesque", sans-serif',src:'WhatsApp'},
+ {k:'dupla',n:'Dupla',t:'Definido pela relação',c:['#0E3A3B','#92F2D2','#FF6F5E'],bg:'#0E3A3B',fg:'#92F2D2',f:'Fraunces, Georgia, serif',src:'WhatsApp'},
+ {k:'comunidade',n:'Comunidade',t:'Útil e acolhedor',c:['#0F4A38','#9BD2FF','#FFC83A'],bg:'#0F4A38',fg:'#FFC83A',f:'"Bricolage Grotesque", sans-serif',src:'WhatsApp'},
+ {k:'instagram',n:'Curadoria',t:'Seus salvos',c:['#FF5B2E','#1E1B4B','#C6F432'],bg:'#1E1B4B',fg:'#F6EFE6',f:'Anton, Impact, sans-serif',src:'Instagram'},
+ {k:'agenda',n:'Agenda',t:'Sem nomes',c:['#FFB000','#0B2A4A','#2EC4B6'],bg:'#0B2A4A',fg:'#FFB000',f:'"IBM Plex Mono", monospace',src:'Contatos'}];
+const grid=document.getElementById('moodGrid');
+grid.innerHTML=MOODS.map(m=>`<a class="mood" href="exemplos/${m.k}.html"><div class="sw" style="background:${m.bg};color:${m.fg}"><div class="dots">${m.c.map(x=>`<i style="background:${x}"></i>`).join('')}</div><span>${m.src}</span><b style="font-family:${m.f}">${m.n}</b></div><div class="meta"><span>${m.t}</span><span aria-hidden="true">→</span></div></a>`).join('');
+const sw=document.getElementById('switch'), demo=document.getElementById('demo');
+sw.innerHTML=MOODS.map((m,i)=>`<button type="button" data-k="${m.k}" aria-pressed="${i===0}">${m.n}</button>`).join('');
+sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));demo.src=`exemplos/${b.dataset.k}.html?embed`};
+
+// abas principais
+const tabs=[['t-claude','via-claude'],['t-term','via-terminal']];
+tabs.forEach(([t,p])=>document.getElementById(t).onclick=()=>{tabs.forEach(([t2,p2])=>{document.getElementById(t2).setAttribute('aria-selected',t2===t);document.getElementById(p2).hidden=p2!==p})});
+// sub-abas de exportação
+document.querySelectorAll('.subtabs').forEach(st=>st.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ st.parentElement.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.x)});
+// copiar
+document.querySelectorAll('pre.code').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='copiar';
+ b.onclick=async()=>{const txt=[...pre.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('');try{await navigator.clipboard.writeText(txt.trim());b.textContent='copiado ✓'}catch(e){b.textContent='selecione e copie'}setTimeout(()=>b.textContent='copiar',1800)};pre.appendChild(b)});
+})();
+</script>
+</body>
+</html>
