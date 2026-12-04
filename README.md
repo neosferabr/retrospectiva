@@ -55,7 +55,7 @@ python3 -m retrospectiva whatsapp ~/Downloads/"Conversa do WhatsApp com Os Brabo
 python3 -m retrospectiva diagnostico ~/Downloads/chat.zip
 
 # Família, com primeiros nomes, liberando "amém"
-python3 -m retrospectiva whatsapp chat.zip --mood familia --modo grupo --liberar religiao --abrir
+python3 -m retrospectiva whatsapp chat.zip --mood familia --modo grupo --combinei-com-o-grupo --liberar religiao --abrir
 
 # Instagram (exportação em JSON) e agenda (.vcf ou .csv)
 python3 -m retrospectiva instagram ~/Downloads/instagram-voce.zip --abrir
@@ -65,10 +65,12 @@ python3 -m retrospectiva contatos ~/Downloads/contatos.vcf --abrir
 | Opção | O que faz |
 |---|---|
 | `--modo vitrine` | Padrão. Nenhum nome aparece. Para postar nas redes. |
-| `--modo grupo` | Primeiros nomes, só em fatos positivos. Para mandar no próprio grupo. |
+| `--modo grupo` | Primeiros nomes, só em fatos positivos. Para mandar no próprio grupo. Exige `--combinei-com-o-grupo`. |
 | `--mood` | Força `familia`, `galera`, `trabalho`, `dupla` ou `comunidade`. |
 | `--liberar` | Libera `religiao` e/ou `alcool`. Nenhuma outra categoria é liberável. |
 | `--ano` | Ano da retrospectiva (padrão: o mais recente da conversa). |
+| `--mostrar-contas` | Instagram: mostra os @ que você mais salvou (ocultos por padrão). |
+| `limpar` | Subcomando: apaga as retrospectivas geradas em `saida/`. |
 | `diagnostico` | Subcomando: triagem do arquivo e do contexto, sem gerar nada. |
 | `--json` | Imprime um resumo agregado (útil para agentes). |
 
@@ -95,8 +97,10 @@ Grupo de WhatsApp tem de tudo. A regra é simples: **na dúvida, bloqueia.**
 0. **Triagem antes de ler.** O `diagnostico` olha só a embalagem: recusa conversas acima de 200 MB de texto e zips suspeitos, ignora fotos e vídeos, e mostra o contexto do grupo em números antes de qualquer story.
 1. **Dados pessoais saem primeiro.** Telefone, e-mail, CPF, CNPJ, CEP, links e @menções são apagados antes de qualquer conta.
 2. **Mensagem sensível sai inteira** dos tops, bordões e momentos. Os léxicos em português são normalizados contra acentos, letras repetidas e leetspeak (`porraaa`, `p0rr4`, `pqp`).
-3. **Ninguém é exposto.** Nomes nunca viram "palavra do ano". No modo Vitrine, nenhum nome aparece. Não existe métrica negativa por pessoa ("quem menos fala", "quem some"). Trabalho não ranqueia ninguém.
+3. **Ninguém é exposto.** Uma palavra, frase ou emoji só vira destaque se foi usado por pelo menos 3 pessoas (2 numa dupla). Nomes nunca viram "palavra do ano". No modo Vitrine, nenhum nome aparece. Não existe métrica negativa por pessoa ("quem menos fala", "quem some"). Trabalho não ranqueia ninguém.
 4. **Auditoria final.** Tudo o que vai para a tela é varrido de novo. Se algo escapou, a geração falha (código de saída 3) e nada é gravado.
+
+Grupos que existem por causa de um tema sensível (mais de 15% de política, saúde, sexo ou drogas, como um grupo de pacientes ou de militância) **não geram**: a retrospectiva revelaria algo sobre quem participa, mesmo sem nomes. E o resultado nunca diz quantas mensagens eram de cada tema sensível, só o total filtrado.
 
 | Bloqueado sempre | Liberável | Cuidado (nunca vira destaque) |
 |---|---|---|
@@ -104,11 +108,17 @@ Grupo de WhatsApp tem de tudo. A regra é simples: **na dúvida, bloqueia.**
 
 Os léxicos são arquivos de texto abertos em [`retrospectiva/guardrails/lexicos/`](retrospectiva/guardrails/lexicos/). Achou um termo faltando? [Abra uma issue](https://github.com/neosferabr/retrospectiva/issues/new/choose).
 
-## Privacidade
+## Privacidade, ética e LGPD
+
+A conversa é de todo mundo do grupo, não só sua. Leia o [**PRIVACIDADE.md**](PRIVACIDADE.md): quem trata os dados, dados sensíveis, direitos de quem participa e o caminho com o Claude.
 
 - O arquivo exportado é lido só no seu computador. Não existe servidor.
-- O HTML final contém só agregados que passaram nos guardrails, nunca mensagens.
-- Se você usar o Claude, o modelo roda na nuvem da Anthropic. Por isso o projeto instrui o Claude a nunca abrir a exportação, só a saída filtrada. Quer zero IA no caminho? Use o terminal.
+- O HTML final contém só agregados que passaram nos guardrails e no anonimato mínimo, nunca mensagens.
+- Nomes só no modo grupo, com combinado explícito (`--combinei-com-o-grupo`). Comunidade é sempre vitrine.
+- Os @ que você salvou no Instagram ficam ocultos por padrão: são dados de outras pessoas.
+- Se você usar o Claude, o modelo roda na nuvem da Anthropic e lê a saída agregada. Quer zero IA no caminho? Use o terminal.
+- Terminou? Apague a exportação original e rode `python3 -m retrospectiva limpar`.
+- Tem menor de idade no grupo? Não poste fora dele.
 
 ## Estrutura
 

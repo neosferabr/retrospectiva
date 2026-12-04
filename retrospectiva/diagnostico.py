@@ -191,6 +191,13 @@ def diagnosticar_whatsapp(caminho: Path, ano: int | None = None) -> dict:
     if sensiveis / n_txt > .3:
         avisos.append(f"{round(sensiveis * 100 / n_txt)}% das mensagens de texto tocam temas sensíveis e ficam fora dos tops. "
                       "Os stories de voz podem ficar mais curtos.")
+    dominante = gr.tema_dominante(dict(cats), len(textos))
+    if dominante:
+        viavel, motivo = False, (f"a conversa gira em torno de {gr.ROTULOS[dominante]}; uma retrospectiva revelaria "
+                                 "algo sensível sobre quem participa (não é liberável)")
+    if cats.get("religiao", 0) / n_txt > .15:
+        avisos.append("O grupo parece ser religioso. Mesmo sem nomes, postar revela a fé de quem participa: "
+                      "prefira mandar só no próprio grupo.")
     if semanas_delicadas:
         avisos.append(f"{semanas_delicadas} semana(s) com sinais de luto ou saúde: nenhuma delas vira \"o momento do ano\".")
 
@@ -218,6 +225,7 @@ def diagnosticar_whatsapp(caminho: Path, ano: int | None = None) -> dict:
             "mensagens_fora_dos_tops_pct": round(sensiveis * 100 / n_txt, 1),
             "por_categoria_pct": pct,
             "semanas_delicadas": semanas_delicadas,
+            "tema_dominante": gr.ROTULOS[dominante] if dominante else None,
         },
         "recomendacoes": recs,
         "avisos": avisos,

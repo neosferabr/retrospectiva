@@ -429,7 +429,7 @@ function s2(d){
    <div class="in" style="--d:.35"><b data-count="${d.total}">${fmt(d.total)}</b><span>mensagens</span></div>
    <div class="in" style="--d:.6"><b>${fmt(d.documentos+d.midias)}</b><span>arquivos e imagens</span></div>
    <div class="in" style="--d:.85"><b>${fmt(d.dias)}</b><span>dias ativos</span></div>
-   <div class="in" style="--d:1.1"><b style="color:var(--sa)">1</b><span>time ${t(5)}</span></div></div>`}
+   <div class="in" style="--d:1.1"><b style="color:var(--sa)">${fmt((D.slots.find(x=>x.id==='abertura')||{}).pessoas||0)}</b><span>pessoas, um time só ${t(5)}</span></div></div>`}
  if(k==='dupla') return `${eb('O número')}
   <div class="in" style="--d:.3">${num}<div class="unit" style="font-style:italic;font-size:9cqw">mensagens.</div></div>
   <svg viewBox="0 0 300 60" style="width:100%" aria-hidden="true"><path class="draw" pathLength="1" style="--d:.8" d="M0 30 C 25 0, 50 0, 75 30 S 125 60, 150 30 S 200 0, 225 30 S 275 60, 300 30" fill="none" stroke="var(--sa)" stroke-width="3" stroke-linecap="round"/><circle class="pop" style="--d:1.8" cx="300" cy="30" r="5" fill="var(--sa)"/></svg>
@@ -647,9 +647,8 @@ document.getElementById('h1').textContent=`${D.titulo} · ${D.ano}`;
 document.getElementById('kicker').textContent=`Retrospectiva · ${FONTE} · mood ${k}${D.fonte==='whatsapp'?' · modo '+D.modo:''}`;
 const G=D.guardrails||{};
 document.getElementById('stamp').innerHTML=`<span><b>${SL.length}</b> stories</span><span><b>${fmt(G.mensagens_analisadas||0)}</b> ${D.fonte==='whatsapp'?'mensagens':'itens'} analisados</span><span><b>0</b> servidores</span>`;
-const cards=[[G.mensagens_fora_dos_tops||0,D.fonte==='whatsapp'?'mensagens sensíveis fora dos tops':'itens sensíveis fora dos tops'],[G.termos_bloqueados_distintos||0,'termos bloqueados distintos'],[G.dados_pessoais_removidos||0,'dados pessoais removidos (telefone, e-mail, CPF, links)'],[G.nomes_protegidos||0,'menções a nomes protegidas']];
-document.getElementById('gcards').innerHTML=cards.map(([n,l])=>`<div class="gcard"><b>${fmt(n)}</b><span>${esc(l)}</span></div>`).join('')+
- Object.entries(G.por_categoria||{}).map(([c,n])=>`<div class="gcard"><b>${fmt(n)}</b><span>${esc(c)}</span></div>`).join('');
+const cards=[[G.mensagens_fora_dos_tops||0,D.fonte==='whatsapp'?'mensagens sensíveis fora dos tops':'itens sensíveis fora dos tops'],[G.termos_bloqueados_distintos||0,'termos bloqueados distintos'],[G.dados_pessoais_removidos||0,'dados pessoais removidos (telefone, e-mail, CPF, links)'],[G.nomes_protegidos||0,'menções a nomes protegidas']].concat(G.itens_individuais_protegidos?[[G.itens_individuais_protegidos,'palavras de uma pessoa só que não viraram destaque']]:[]);
+document.getElementById('gcards').innerHTML=cards.map(([n,l])=>`<div class="gcard"><b>${fmt(n)}</b><span>${esc(l)}</span></div>`).join('');
 document.getElementById('pills').innerHTML=(G.categorias_bloqueadas||[]).map(c=>`<span class="pill off" title="bloqueada">${esc(c)}</span>`).join('')+
  (G.categorias_de_cuidado||[]).map(c=>`<span class="pill off" title="cuidado: nunca vira destaque">${esc(c)}</span>`).join('')+
  (G.categorias_liberadas||[]).map(c=>`<span class="pill ok" title="liberada por você">${esc(c)} · liberada</span>`).join('');

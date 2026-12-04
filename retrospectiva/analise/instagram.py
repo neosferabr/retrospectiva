@@ -42,7 +42,8 @@ def _temas_de(texto: str) -> list:
     return [t for t, pref in TEMAS.items() if any(p in c for p in pref)]
 
 
-def analisar(exp, *, ano=None, politica=None, ocultar_contas=False) -> dict:
+def analisar(exp, *, ano=None, politica=None, ocultar_contas=True) -> dict:
+    # Os @ salvos são dados de outras pessoas: por padrão, não aparecem (privacidade por padrão).
     politica = politica or gr.Politica()
     rel = gr.Relatorio()
     anos = Counter(i.quando.year for i in exp.itens)

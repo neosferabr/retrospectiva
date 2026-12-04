@@ -9,6 +9,10 @@ de segurança **qualquer caso em que conteúdo sensível chegue à tela**:
 - um nome de pessoa aparecendo no modo Vitrine;
 - telefone, e-mail, CPF, link ou @menção aparecendo no resultado;
 - uma semana de luto virando "o momento do ano";
+- uma palavra, frase ou emoji de uma pessoa só (ou de menos de 3) virando destaque;
+- uma contagem por tema sensível ("8 mensagens de política") no arquivo gerado ou no `--json`;
+- um grupo sobre tema sensível (saúde, política) gerando retrospectiva;
+- o modo grupo rodando sem `--combinei-com-o-grupo`;
 - qualquer dado saindo do computador da pessoa.
 
 ## Como reportar

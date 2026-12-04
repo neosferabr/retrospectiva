@@ -30,7 +30,8 @@ RE_EMOJI = re.compile(
     "[\U0001F300-\U0001F5FF\U0001F600-\U0001F64F\U0001F680-\U0001F6FF\U0001F900-\U0001F9FF"
     "\U0001FA70-\U0001FAFF☀-⛿✀-➿⭐⭕❤]"
 )
-MODIFICADORES = set(chr(c) for c in range(0x1F3FB, 0x1F400))
+# tons de pele e símbolos de gênero são pedaços de emojis compostos (🙋‍♂️), não emojis próprios
+MODIFICADORES = set(chr(c) for c in range(0x1F3FB, 0x1F400)) | {"♀", "♂", "⚧"}
 
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
          "setembro", "outubro", "novembro", "dezembro"]

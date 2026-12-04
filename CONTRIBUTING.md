@@ -36,6 +36,8 @@ Toda métrica nova precisa de:
 3. **Teste** em `tests/`.
 
 E nunca: métrica negativa por pessoa ("quem menos fala", "quem some", "quem visualiza e não responde").
+Todo destaque textual passa pelo anonimato mínimo (usado por k pessoas distintas), e nenhum arquivo gerado
+traz contagem por categoria sensível. Leia o [PRIVACIDADE.md](PRIVACIDADE.md) antes de propor uma métrica.
 
 ### Novo formato de exportação
 Adicione o parser em `retrospectiva/parsers/` com teste usando texto fictício no próprio arquivo de teste.

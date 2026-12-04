@@ -215,6 +215,7 @@ class Relatorio:
     dados_pessoais_removidos: int = 0
     nomes_protegidos: int = 0
     termos_unicos_bloqueados: set = field(default_factory=set)
+    itens_individuais_protegidos: int = 0
 
     def conta(self, cats):
         for c in cats:
@@ -224,14 +225,45 @@ class Relatorio:
         return {
             "mensagens_analisadas": self.mensagens_analisadas,
             "mensagens_fora_dos_tops": self.mensagens_fora_dos_tops,
-            "por_categoria": {ROTULOS.get(k, k): v for k, v in sorted(self.por_categoria.items(), key=lambda x: -x[1])},
+            # Contagem POR categoria sensível nunca sai daqui: "8 mensagens de política" ou
+            # "30 de saúde" já é uma inferência sobre dado sensível do grupo (LGPD, art. 5º, II).
             "dados_pessoais_removidos": self.dados_pessoais_removidos,
             "nomes_protegidos": self.nomes_protegidos,
             "termos_bloqueados_distintos": len(self.termos_unicos_bloqueados),
+            "itens_individuais_protegidos": self.itens_individuais_protegidos,
             "categorias_bloqueadas": sorted(ROTULOS[c] for c in politica.bloqueadas),
             "categorias_de_cuidado": sorted(ROTULOS[c] for c in CUIDADO),
             "categorias_liberadas": sorted(ROTULOS[c] for c in politica.liberadas),
         }
+
+
+# ------------------------------------------------- grupos sobre tema sensível
+# Um grupo de apoio a pacientes, de militância ou de recuperação existe POR CAUSA
+# de um dado sensível (LGPD, art. 5º, II e art. 11). Postar a retrospectiva dele,
+# mesmo sem nomes, já revela algo sobre quem participa. Por isso não geramos.
+DOMINANTES = ("politica", "saude_luto", "sexo", "drogas")
+LIMITE_DOMINANTE = 0.15
+
+
+class GrupoSensivel(ValueError):
+    pass
+
+
+def tema_dominante(por_categoria: dict, n_textos: int):
+    """A categoria sensível que define o grupo (fração das mensagens de texto), ou None."""
+    if n_textos < 30:
+        return None
+    pior = max(DOMINANTES, key=lambda c: por_categoria.get(c, 0))
+    return pior if por_categoria.get(pior, 0) / n_textos >= LIMITE_DOMINANTE else None
+
+
+def checar_tema_dominante(por_categoria: dict, n_textos: int):
+    cat = tema_dominante(por_categoria, n_textos)
+    if cat:
+        raise GrupoSensivel(
+            f"Esta conversa gira em torno de {ROTULOS[cat]} (mais de {int(LIMITE_DOMINANTE * 100)}% das mensagens). "
+            "Uma retrospectiva dela revelaria algo sensível sobre quem participa, mesmo sem nomes, "
+            "então não vamos gerar. Isso não tem como liberar.")
 
 
 # ---------------------------------------------------------------- auditoria

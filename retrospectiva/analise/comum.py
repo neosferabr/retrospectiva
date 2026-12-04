@@ -26,9 +26,16 @@ def s(x, lo, hi) -> int:
 
 
 class Vocabulario:
-    """Conta palavras, frases e emojis só de mensagens que passaram nos guardrails."""
+    """Conta palavras, frases e emojis só de mensagens que passaram nos guardrails.
 
-    def __init__(self, protegidos: set, politica: gr.Politica, relatorio: gr.Relatorio):
+    Anonimato mínimo (k): uma palavra, frase ou emoji só pode virar destaque se
+    foi usado por pelo menos `k` pessoas diferentes. Assim o "bordão do ano"
+    nunca é o cacoete de uma pessoa só, nem um assunto que só ela trouxe.
+    """
+
+    def __init__(self, protegidos: set, politica: gr.Politica, relatorio: gr.Relatorio, k: int = 1):
+        self.k = max(1, k)
+        self._quem = {}  # item -> set de autores (para de crescer ao chegar em k)
         self.protegidos = protegidos
         self.politica = politica
         self.rel = relatorio
@@ -49,7 +56,17 @@ class Vocabulario:
                 return False
         return True
 
-    def adiciona(self, texto: str):
+    def _marca(self, item, autor):
+        if autor is None or self.k == 1:
+            return
+        q = self._quem.setdefault(item, set())
+        if len(q) < self.k:
+            q.add(autor)
+
+    def compartilhado(self, item) -> bool:
+        return self.k == 1 or len(self._quem.get(item, ())) >= self.k
+
+    def adiciona(self, texto: str, autor=None):
         toks = tokens(texto)
         seq = []
         for t in toks:
@@ -68,6 +85,7 @@ class Vocabulario:
             self.forma.setdefault(c, Counter())[t.lower()] += 1
             if self._ok(c):
                 self.palavras[c] += 1
+                self._marca(c, autor)
         for n in (2, 3):
             for i in range(len(seq) - n + 1):
                 jan = seq[i:i + n]
@@ -82,11 +100,20 @@ class Vocabulario:
                 if any(gr.categoria_token(x) in self.politica.fora_dos_tops for x in jan):
                     continue
                 self.frases[frase] += 1
+                self._marca(("f", frase), autor)
         for e in emojis(texto):
             cat = gr.categoria_emoji(e)
             if cat and cat in self.politica.fora_dos_tops:
                 continue
             self.emojis[e] += 1
+            self._marca(("e", e), autor)
+
+    def individuais(self) -> int:
+        """Quantos itens frequentes ficaram de fora por serem de uma pessoa só (ou poucas)."""
+        if self.k == 1:
+            return 0
+        tops = [c for c, _ in self.palavras.most_common(30)] + [("f", f) for f, _ in self.frases.most_common(30)]
+        return sum(1 for x in tops if not self.compartilhado(x))
 
     def grafia(self, c: str) -> str:
         f = self.forma.get(c)
@@ -96,14 +123,22 @@ class Vocabulario:
         return " ".join(self.grafia(p) for p in frase.split())
 
     def top_palavras(self, n=5):
-        return [(self.grafia(c), k) for c, k in self.palavras.most_common(n)]
+        res = []
+        for c, k in self.palavras.most_common(n * 20):
+            if self.compartilhado(c):
+                res.append((self.grafia(c), k))
+                if len(res) >= n:
+                    break
+        return res
 
     def top_frases(self, n=5, minimo=3):
         res = []
         usadas = set()
-        for f, k in self.frases.most_common(60):
+        for f, k in self.frases.most_common(200):
             if k < minimo:
                 break
+            if not self.compartilhado(("f", f)):
+                continue
             # evita repetir "bom dia" e "bom dia gente" ao mesmo tempo
             if any(f in u or u in f for u in usadas):
                 continue
@@ -115,7 +150,8 @@ class Vocabulario:
 
     def top_emojis(self, n=5):
         # emojis antigos (❤ ☀) precisam do seletor de variação para não virar texto
-        return [(e + "\ufe0f" if ord(e[0]) < 0x1F000 else e, k) for e, k in self.emojis.most_common(n)]
+        sel = [(e, k) for e, k in self.emojis.most_common(n * 10) if self.compartilhado(("e", e))][:n]
+        return [(e + "\ufe0f" if ord(e[0]) < 0x1F000 else e, k) for e, k in sel]
 
     def risada(self):
         if not self.formas_risada:

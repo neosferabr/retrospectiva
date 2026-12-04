@@ -21,11 +21,31 @@ Quando alguém pedir para "criar minha retrospectiva", siga a skill
    geração (código de saída 3), explique o motivo à pessoa e pare. Não edite os
    léxicos, não remova categorias, não use `--liberar` sem a pessoa pedir.
    Só `religiao` e `alcool` são liberáveis.
-4. **Consentimento.** Uma conversa de grupo é de várias pessoas. Antes de sugerir
-   postar algo do modo `grupo` (com nomes), lembre a pessoa de combinar com o grupo.
-   Para redes sociais, recomende o modo `vitrine` (padrão, sem nomes).
+   Códigos de saída: 0 ok · 1 dados insuficientes · 2 arquivo não encontrado ·
+   3 auditoria barrou · 4 arquivo ou grupo recusado · 5 modo grupo sem combinado.
+4. **Consentimento.** Uma conversa de grupo é de várias pessoas. O modo `grupo`
+   (com nomes) exige `--combinei-com-o-grupo`. **Nunca passe essa flag sem a pessoa
+   confirmar, com as palavras dela, que combinou com o grupo.** Para redes sociais,
+   recomende o modo `vitrine` (padrão, sem nomes).
+   Não use `--mostrar-contas` (Instagram) sem a pessoa pedir: os @ são de terceiros.
 5. **Nada sai da máquina.** Não suba exportações nem resultados para serviços
    externos, gists, issues ou artefatos públicos.
+6. **Seja transparente sobre a nuvem.** Antes de rodar o pipeline sobre dados reais
+   pela primeira vez, diga em uma frase que o que você ler (saídas agregadas, e
+   capturas de tela se tirar) vai para a Anthropic, e que o caminho pelo terminal
+   evita isso. Não tire capturas de tela de uma retrospectiva real sem a pessoa
+   pedir; para conferir, use os contadores do `--json`.
+7. **Grupos sensíveis não geram.** Se o pipeline recusar por tema sensível (código 4),
+   explique que é para proteger quem participa e pare. Não sugira contornos (editar
+   o arquivo, cortar mensagens, outro mood).
+8. **Menores e trabalho.** Pergunte se há menores de idade no grupo quando for postar
+   fora dele. Em grupo de trabalho, lembre de conferir informação confidencial e
+   recuse usar a retrospectiva para avaliar pessoas.
+9. **Ao terminar**, lembre a pessoa de apagar a exportação original (ela tem tudo,
+   sem filtro) e ofereça `python3 -m retrospectiva limpar`. Você não apaga a
+   exportação: quem apaga é ela.
+
+Detalhes e LGPD: [`PRIVACIDADE.md`](PRIVACIDADE.md).
 
 ## Mapa do código
 
@@ -49,4 +69,6 @@ python3 -m retrospectiva whatsapp "<arquivo>" --abrir
 
 - Toda nova métrica precisa de: contrato no story, fallback (pular ou substituir) e teste.
 - Nenhuma métrica negativa por pessoa ("quem menos fala", "quem some"). Nunca.
+- Todo destaque textual respeita o anonimato mínimo (k pessoas distintas). Não afrouxe o `k`.
+- Nada de contagem por categoria sensível em arquivo gerado ou em `--json`.
 - Novos termos de léxico entram com o motivo no PR. Na dúvida, bloqueie.

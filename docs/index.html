@@ -259,7 +259,7 @@ footer .wrap{display:flex; flex-wrap:wrap; justify-content:space-between; gap:12
     <div class="layers">
       <div class="layer"><span class="n">1</span><h3>Dados pessoais saem primeiro</h3><p>Telefone, e-mail, CPF, CNPJ, CEP, links e @menções são apagados antes de qualquer conta.</p></div>
       <div class="layer"><span class="n">2</span><h3>Mensagem sensível sai inteira</h3><p>Se uma mensagem cai numa categoria bloqueada, ela some dos tops, dos bordões e dos momentos. Só conta no total. Pega “porraaa”, “p0rr4”, “pqp”.</p></div>
-      <div class="layer"><span class="n">3</span><h3>Ninguém é exposto</h3><p>Nomes nunca viram “palavra do ano”. No modo Vitrine, nenhum nome aparece. Não existe métrica de “quem menos fala” ou “quem some”, nem no código.</p></div>
+      <div class="layer"><span class="n">3</span><h3>Ninguém é exposto</h3><p>Uma palavra só vira destaque se pelo menos 3 pessoas diferentes a usaram: nunca o cacoete de uma pessoa só. Nomes nunca viram “palavra do ano”. No modo Vitrine, nenhum nome aparece. Não existe métrica de “quem menos fala” ou “quem some”, nem no código.</p></div>
       <div class="layer"><span class="n">4</span><h3>Auditoria antes de gravar</h3><p>Tudo o que vai para a tela é varrido de novo. Se algo sensível escapou, a geração falha e nada é gravado.</p></div>
     </div>
     <div class="cats">
@@ -319,7 +319,7 @@ footer .wrap{display:flex; flex-wrap:wrap; justify-content:space-between; gap:12
       <li class="step"><div class="body">
         <h3>Aprove os comandos</h3>
         <p>O Claude vai pedir para rodar <code>git clone</code> e <code>python3 -m retrospectiva</code>. Primeiro ele faz uma triagem: confere o tamanho do arquivo, o período e o tipo de grupo, e conversa com você sobre o mood e o modo antes de gerar. As instruções do projeto proíbem que ele abra suas mensagens: quem lê o arquivo é o programa, no seu computador. O Claude só vê o resumo já filtrado (números e palavras que passaram nos guardrails).</p>
-        <div class="note">Família que fala “amém” o tempo todo? Peça <i>“libere religião”</i>. Quer mandar no próprio grupo, com os primeiros nomes? Peça <i>“modo grupo”</i>, e combine com o grupo antes de postar fora dele.</div>
+        <div class="note">Família que fala “amém” o tempo todo? Peça <i>“libere religião”</i>. Quer mandar no próprio grupo, com os primeiros nomes? Combine com o grupo antes e peça <i>“modo grupo”</i>: o Claude vai confirmar o combinado com você.</div>
       </div></li>
       <li class="step"><div class="body">
         <h3>Poste</h3>
@@ -342,8 +342,8 @@ python3 -m retrospectiva diagnostico ~/Downloads/chat.zip
 <span class="c"># WhatsApp (o mood é detectado sozinho)</span>
 python3 -m retrospectiva whatsapp ~/Downloads/"Conversa do WhatsApp com Os Brabos.zip" --abrir
 
-<span class="c"># Família, com nomes, liberando religião</span>
-python3 -m retrospectiva whatsapp ~/Downloads/chat.zip --mood familia --modo grupo --liberar religiao --abrir
+<span class="c"># Família, com nomes (combine com o grupo antes), liberando religião</span>
+python3 -m retrospectiva whatsapp ~/Downloads/chat.zip --mood familia --modo grupo --combinei-com-o-grupo --liberar religiao --abrir
 
 <span class="c"># Instagram e agenda</span>
 python3 -m retrospectiva instagram ~/Downloads/instagram-voce.zip --abrir
@@ -371,9 +371,19 @@ python3 -m retrospectiva contatos ~/Downloads/contatos.vcf --abrir</pre>
         <li>O HTML final, que roda offline</li>
         <li>Nenhum servidor da Neosfera recebe nada. Não existe servidor.</li></ul></div>
       <div class="box"><h3>Se você usar o Claude</h3><ul>
-        <li>O Claude Code roda comandos no seu computador, mas o modelo de IA roda na nuvem da Anthropic.</li>
-        <li>Por isso o projeto instrui o Claude a nunca abrir a exportação, só a saída já filtrada: números, horários e palavras que passaram nos guardrails.</li>
+        <li>O Claude Code roda comandos no seu computador, mas o modelo de IA roda na nuvem da Anthropic, nos EUA.</li>
+        <li>Por isso o projeto instrui o Claude a nunca abrir a exportação, só a saída já filtrada: números, horários e palavras que passaram nos guardrails. Mesmo agregada, ela fala do seu grupo e vai para a nuvem.</li>
         <li>Quer zero IA no caminho? Use a aba “No terminal”. O resultado é o mesmo.</li></ul></div>
+      <div class="box"><h3>As outras pessoas do grupo</h3><ul>
+        <li>A conversa é de todo mundo. Palavras de uma pessoa só nunca viram destaque.</li>
+        <li>Nomes só no modo grupo, com combinado explícito, e só para mandar no próprio grupo.</li>
+        <li>Grupo sobre tema sensível (saúde, política) não gera: revelaria algo sobre quem participa.</li>
+        <li>Tem menor de idade no grupo? Não poste fora dele.</li></ul></div>
+      <div class="box"><h3>Depois de gerar</h3><ul>
+        <li>A exportação original continua com tudo, sem filtro, inclusive fotos de outras pessoas. Apague quando terminar.</li>
+        <li>Prefira postar prints ou vídeos dos stories a mandar o arquivo.</li>
+        <li><code>python3 -m retrospectiva limpar</code> apaga as retrospectivas geradas.</li>
+        <li>Detalhes e LGPD: <a href="https://github.com/neosferabr/retrospectiva/blob/main/PRIVACIDADE.md">PRIVACIDADE.md</a>.</li></ul></div>
     </div>
   </div>
 </section>
@@ -406,9 +416,10 @@ python3 -m retrospectiva contatos ~/Downloads/contatos.vcf --abrir</pre>
     <details><summary>Preciso pagar alguma coisa?</summary><p>O projeto é gratuito e open source (MIT). Pelo terminal, não precisa de nada além do Python. Pelo Claude, você usa o Claude Code, que faz parte dos planos pagos do Claude.</p></details>
     <details><summary>Funciona com conversa de 2 pessoas?</summary><p>Sim. Vira o mood Dupla: o arco do dia de vocês, o dicionário da dupla e o dia em que mais conversaram.</p></details>
     <details><summary>E se o grupo tiver pouca mensagem?</summary><p>Com menos de 300 mensagens ou 30 dias ativos, os stories de ritmo e de momento são pulados. Com menos de 30 mensagens no ano, não dá para gerar.</p></details>
-    <details><summary>Posso mostrar os nomes das pessoas?</summary><p>No modo Grupo, aparecem só primeiros nomes e só em fatos positivos (quem abre o dia, quem dá o boa-noite). Use para mandar no próprio grupo. Para redes sociais, o padrão é o modo Vitrine, sem nomes. Comunidade é sempre Vitrine, e Trabalho nunca mostra métrica individual.</p></details>
+    <details><summary>E a LGPD?</summary><p>Fazer a retrospectiva do seu grupo, para você e para o grupo, é uso pessoal, que a LGPD não alcança (art. 4º, I). Mesmo assim, o projeto segue os princípios da lei: tudo local, o mínimo necessário, nada de dado sensível na tela e nada de métrica por pessoa. Usar em grupos de clientes, alunos ou funcionários muda tudo: não recomendamos. Leia o <a href="https://github.com/neosferabr/retrospectiva/blob/main/PRIVACIDADE.md">PRIVACIDADE.md</a>.</p></details>
+    <details><summary>Posso mostrar os nomes das pessoas?</summary><p>Só no modo Grupo, e só depois de combinar com o grupo (o comando exige <code>--combinei-com-o-grupo</code>). Aparecem só primeiros nomes e só em fatos positivos (quem abre o dia, quem dá o boa-noite). Use para mandar no próprio grupo. Para redes sociais, o padrão é o modo Vitrine, sem nomes. Comunidade é sempre Vitrine, e Trabalho nunca mostra métrica individual.</p></details>
     <details><summary>Dá para liberar palavrão ou política?</summary><p>Não. Só religião e bebida são liberáveis. O resto é bloqueado sempre, de propósito.</p></details>
-    <details><summary>O Instagram mostra as legendas dos posts?</summary><p>Não. A exportação traz só o @ de quem publicou e a data em que você salvou ou curtiu. Contas com termos sensíveis no nome e contas que você salvou menos de 3 vezes ficam fora dos tops.</p></details>
+    <details><summary>O Instagram mostra as legendas dos posts?</summary><p>Não. A exportação traz só o @ de quem publicou e a data em que você salvou ou curtiu. E os @ ficam ocultos por padrão, porque são dados de outras pessoas (<code>--mostrar-contas</code> mostra). Contas com termos sensíveis no nome e contas que você salvou menos de 3 vezes ficam fora dos tops.</p></details>
     <details><summary>Achei uma palavra que deveria ser bloqueada.</summary><p>Abra uma issue ou um PR nos léxicos em <code>retrospectiva/guardrails/lexicos/</code>, explicando o motivo. Nunca anexe conversas reais.</p></details>
   </div>
 </section>

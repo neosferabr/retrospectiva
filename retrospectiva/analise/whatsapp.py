@@ -127,11 +127,13 @@ def analisar(msgs, *, mood=None, modo="vitrine", ano=None, nome_grupo=None, poli
                 textos_ok.append((m, limpo))
         flags.append(cats)
     rel.mensagens_analisadas = len(doano)
+    gr.checar_tema_dominante(rel.por_categoria, sum(1 for m in doano if m.tipo == "texto"))
 
     protegidos = nomes_canon | termos_grupo | nomes_proprios(t for _, t in textos_ok)
-    voc = Vocabulario(protegidos, politica, rel)
-    for _, t in textos_ok:
-        voc.adiciona(t)
+    k_anon = 2 if pessoas <= 2 else 3
+    voc = Vocabulario(protegidos, politica, rel, k=k_anon)
+    for m, t in textos_ok:
+        voc.adiciona(t, m.autor)
 
     # ------------------------------------------------ tempo
     total = len(doano)
@@ -322,14 +324,14 @@ def analisar(msgs, *, mood=None, modo="vitrine", ano=None, nome_grupo=None, poli
     else:
         w = momento["idx"]
         media = total / 52
-        voc_pico = Vocabulario(protegidos, politica, gr.Relatorio())
+        voc_pico = Vocabulario(protegidos, politica, gr.Relatorio(), k=k_anon)
         for i in momento["msgs"]:
             if not (flags[i] & politica.fora_dos_tops) and doano[i].tipo == "texto":
-                voc_pico.adiciona(gr.limpar_dados_pessoais(doano[i].texto)[0])
+                voc_pico.adiciona(gr.limpar_dados_pessoais(doano[i].texto)[0], doano[i].autor)
         temas = []
         for c, k in voc_pico.palavras.most_common(80):
             base = voc.palavras.get(c, k) / 52
-            if k >= 3 and k / (base + 1) >= 1.5:
+            if k >= 3 and k / (base + 1) >= 1.5 and voc_pico.compartilhado(c):
                 temas.append(voc_pico.grafia(c))
             if len(temas) == 3:
                 break
@@ -350,11 +352,12 @@ def analisar(msgs, *, mood=None, modo="vitrine", ano=None, nome_grupo=None, poli
         voz_tile, voz_rot = palavras[0][0], "Palavra"
     else:
         voz_rot = "Voz"
-    ritmo_tile = f"{DIAS[dia_pico]} · {hora_pico}" if not pouco else f"{dias_ativos} dias"
+    ritmo_tile = f"{DIAS[dia_pico]} · {hora_pico_dia}h" if not pouco else f"{dias_ativos} dias"
     slots.append({"id": "resumo", "ok": True, "tiles": [["Mensagens", fmt(total)], ["Pico" if mood == "galera" else "Ritmo", ritmo_tile],
                                                          [voz_rot, voz_tile], ["Perfil", perfil["nome"].split(" ", 1)[-1]]],
                   "hashtag": "#NossoAnoEmStories"})
 
+    rel.itens_individuais_protegidos = voc.individuais()
     retro = {
         "versao": 1, "fonte": "whatsapp", "mood": mood, "modo": modo, "ano": ano, "titulo": titulo,
         "pessoas": pessoas, "slots": slots,

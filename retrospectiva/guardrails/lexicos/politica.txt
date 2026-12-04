@@ -76,3 +76,10 @@ ditadura
 ditador
 militancia
 militante*
+# Filiação sindical e partidária é dado sensível (LGPD, art. 5º, II).
+# Atenção: não usar "sindic*", que pegaria "síndico" (condomínio).
+sindicato*
+sindical*
+filiacao partidaria
+filiado ao partido
+filiada ao partido
