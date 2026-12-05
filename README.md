@@ -78,9 +78,14 @@ O resultado é um único `.html` em `saida/`, que roda offline. Pause no story e
 
 ## Fluxo alternativo: salvos do Instagram via Muse
 
-É um caminho **separado** do pipeline acima, com outra fonte e outra técnica: os posts salvos são coletados pelo Muse (Meta), recebem tema por regras, são contados por código e só no fim viram slides estilo Wrapped. Não usa `python3 -m retrospectiva` e **passa pela nuvem**, ao contrário do fluxo local.
+Um caminho **separado** do pipeline acima, com outra fonte e outra técnica: os posts salvos são coletados pelo Muse (Meta) e entregues como um resumo anônimo (sem @, sem link, sem legenda). Aqui **não existe lista de temas pronta**: os temas e a persona nascem das hashtags de cada pessoa, em qualquer idioma, e os slides só existem se os dados dela os sustentam.
 
-Guia completo (8 etapas, schema, regras de tema, prompts e checklist de validação): [`docs/muse/`](docs/muse/index.html) ou [neosferabr.github.io/retrospectiva/muse](https://neosferabr.github.io/retrospectiva/muse/).
+```bash
+python3 -m muse saved-2026-summary.json --cobertura "325 de 335"   # saida/muse/conteudo.md + stats.json + rotulos.json
+python3 exemplos/muse_perfis.py                                    # 9 perfis fictícios para testar
+```
+
+Atenção: a **coleta passa pela nuvem** (conector do Muse), ao contrário do fluxo local. Guia completo: [`docs/muse/`](docs/muse/index.html) ou [neosferabr.github.io/retrospectiva/muse](https://neosferabr.github.io/retrospectiva/muse/).
 
 ## Os 7 stories
 

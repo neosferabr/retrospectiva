@@ -27,7 +27,7 @@ Repository = "https://github.com/neosferabr/retrospectiva"
 retrospectiva = "retrospectiva.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["retrospectiva*"]
+include = ["retrospectiva*", "muse*"]
 
 [tool.setuptools.package-data]
 retrospectiva = ["render/template.html", "guardrails/lexicos/*.txt"]

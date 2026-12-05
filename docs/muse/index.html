@@ -63,10 +63,10 @@ li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);f
 <tr><td>0. Acesso</td><td>Conta do Instagram</td><td>Conectar e resolver a conta</td><td>ID da própria conta</td></tr>
 <tr><td>1. Coleta</td><td>ID, ano</td><td>Busca paginada dos salvos</td><td>Páginas em memória</td></tr>
 <tr><td>2. Resumo</td><td>Página bruta</td><td>Extrair campos e resumir a legenda</td><td><code>saved-AAAA-summary.json</code></td></tr>
-<tr><td>3. Temas</td><td>Resumo + <code>themes.json</code></td><td>Pontuação por palavra-chave e descoberta</td><td>Campo <code>theme</code></td></tr>
+<tr><td>3. Temas</td><td>Resumo</td><td>Descoberta por agrupamento de hashtags</td><td>Temas da própria pessoa</td></tr>
 <tr><td>4. Agregação</td><td>Resumo com temas</td><td>Contadores determinísticos</td><td><code>stats-AAAA.json</code></td></tr>
 <tr><td>5. Derivados</td><td>Resumo completo</td><td>Buscas por termo, fases, exemplos</td><td>Listas e contagens extras</td></tr>
-<tr><td>6. Narrativa</td><td>Stats e exemplos</td><td>Cardápio de slides com condições</td><td>Rascunho dos slides</td></tr>
+<tr><td>6. Slides</td><td>Stats</td><td>Cardápio de slides com condições, por código</td><td>Rascunho dos slides</td></tr>
 <tr><td>7. Conteúdo</td><td>Rascunho revisado</td><td>Edição humana ou assistida</td><td>Markdown slide a slide</td></tr>
 <tr><td>8. Validação</td><td>Markdown e stats</td><td>Reconciliação de números</td><td>Pronto para HTML ou vídeo</td></tr>
 </table>
@@ -120,198 +120,95 @@ li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);f
 <div class="note"><b>Mês de salvamento não existe.</b> O filtro <code>--since/--until</code> é pela data em que você salvou, mas a resposta só traz a data de <b>criação</b> do post. "Salvos em 2026" inclui posts criados em 2025.</div>
 
 <h2 id="etapa-2">Etapa 2 · Resumo compacto por post</h2>
-<p>A coleta grava <b>uma linha por post</b> em <code>saved-AAAA-summary.json</code>. Todas as etapas seguintes leem esse arquivo, não a API.</p>
-<table><tr><th>Campo</th><th>Uso depois</th></tr>
-<tr><td><code>username</code></td><td>Ranking de criadores (agregado)</td></tr>
-<tr><td><code>post_creation_time</code></td><td>Agrupamento por mês</td></tr>
-<tr><td><code>post_type</code> / <code>media_type</code></td><td>Agrupamento por formato</td></tr>
-<tr><td><code>is_carousel</code></td><td>Carrossel tem precedência no formato</td></tr>
-<tr><td><code>media_permalink</code></td><td>Link de cada exemplo</td></tr>
-<tr><td><code>like_count</code> / <code>comment_count</code></td><td>Ranking de alcance</td></tr>
-<tr><td><code>hashtags</code></td><td>Nuvem de hashtags, temas</td></tr>
-<tr><td><code>theme</code></td><td>Mapa de temas (Etapa 3)</td></tr>
-<tr><td><code>topic_summary</code></td><td>Apoio interno, <b>não é texto final</b></td></tr></table>
-<pre><code>{
-  "username": "exemplo_conta",
-  "post_creation_time": "2026-12-03 19:10:34",
-  "post_type": "reel",
-  "media_type": "VIDEO",
-  "is_carousel": false,
-  "media_permalink": "https://www.instagram.com/reel/XXXXXXXXXXX/",
-  "like_count": 70,
-  "comment_count": 2,
-  "hashtags": ["#colorpalette", "#packagingdesign", "#design"],
-  "theme": "Tecnologia &amp; IA",
-  "topic_summary": "Tecnologia &amp; IA: comment color palettes prompt designs"
-}</code></pre>
-<p>Copie curtidas, comentários e hashtags exatamente como vierem. Campo ausente na fonte fica ausente, nunca inventado.</p>
-<h3>Como o <code>topic_summary</code> é gerado</h3>
-<ol>
-<li>Limpe a legenda: sem URLs, hashtags e @menções; pontuação vira espaço; minúsculas.</li>
-<li>Descarte stopwords e palavras com menos de 3 letras; sem repetição.</li>
-<li>Pegue as <b>6 primeiras</b> palavras distintivas.</li>
-<li>Monte <code>"&lt;Tema&gt;: &lt;palavras&gt;"</code>, no máximo 12 palavras.</li>
-</ol>
-<div class="warn"><b>É ruidoso por construção.</b> Use para triagem e para escolher exemplos. Nunca como título de tela.</div>
+<p>A coleta grava <b>uma linha por post</b>. Todas as etapas seguintes leem esse arquivo, não a API. <b>Sem legenda, sem @ e sem link:</b> o criador vira um número anônimo.</p>
+<table><tr><th>Campo</th><th>Uso</th></tr>
+<tr><td><code>post_creation_time</code></td><td>Mês, dia da semana e hora (data de <b>criação</b> do post)</td></tr>
+<tr><td><code>post_type</code> / <code>media_type</code> / <code>is_carousel</code></td><td>Formato (carrossel tem precedência)</td></tr>
+<tr><td><code>like_count</code>, <code>comment_count</code></td><td>Alcance dos posts (só números)</td></tr>
+<tr><td><code>hashtags</code> (e opcionalmente <code>terms</code>)</td><td>A matéria-prima dos temas, em qualquer idioma</td></tr>
+<tr><td><code>creator_id</code></td><td>Número anônimo, só para contar criadores distintos</td></tr>
+<tr><td><code>media_id</code></td><td>Deduplicação</td></tr></table>
+<pre><code>{ "media_id": "a1", "post_creation_time": "2026-12-03 19:10:34", "post_type": "reel",
+  "media_type": "VIDEO", "is_carousel": false, "like_count": 70, "comment_count": 2,
+  "hashtags": ["#colorpalette", "#packagingdesign"], "creator_id": 17 }</code></pre>
+<p>Não há campo <code>theme</code>: <b>quem decide o tema é o script, a partir das hashtags da própria pessoa</b> (Etapa 3). Campo ausente na fonte fica ausente.</p>
 
-<h2 id="etapa-3">Etapa 3 · Tema por pontuação (e descoberta)</h2>
-<p>O tema <b>não vem de uma lista fixa</b>: ele sai de um arquivo <code>themes.json</code> que você pode editar, e a etapa de descoberta (abaixo) amplia esse arquivo com o que a <b>sua</b> coleção realmente tem. A tabela abaixo é só o ponto de partida: neutra, em português e inglês, sem viés de profissão.</p>
-<h3>Como um post recebe tema</h3>
+<h2 id="etapa-3">Etapa 3 · Os temas nascem dos seus dados</h2>
+<p>Não existe lista de temas pronta. Uma lista pronta só serve para quem se parece com quem a escreveu. Em vez disso, o script (<code>muse/temas.py</code>) <b>descobre os temas de cada pessoa</b>, em qualquer idioma, só com contagem:</p>
 <ol>
-<li>Texto = legenda limpa + hashtags, em minúsculas. Correspondência por <b>palavra inteira</b> (<code>app</code> não casa dentro de "apple").</li>
-<li>Pontuação por tema = acertos em hashtags × 2 + acertos na legenda.</li>
-<li>Vence o tema de maior pontuação. Empate entre temas = <code>Misto</code>. Pontuação zero em todos = <code>Sem tema</code>.</li>
-<li>A ordem da tabela <b>não importa</b>: nada vence só por vir primeiro.</li>
+<li><b>Limpeza.</b> Saem hashtags de ruído de plataforma (<code>fyp</code>, <code>reels</code>, <code>viral</code>...), as genéricas demais (presentes em mais da metade dos posts) e as <b>sensíveis</b>, usando o mesmo léxico do pipeline do WhatsApp (política, religião, saúde, sexo, drogas, bebida e outras).</li>
+<li><b>Candidatas.</b> Ficam as hashtags com apoio mínimo, relativo ao tamanho da coleção.</li>
+<li><b>Agrupamento.</b> Da mais frequente para a menos, cada hashtag livre vira o centro de um tema. Entram nele as hashtags que, <b>em média</b>, aparecem junto das que já estão (a média evita juntar assuntos diferentes por uma hashtag-ponte).</li>
+<li><b>Atribuição.</b> O post vai para o tema com mais hashtags dele. Empate = <code>misto</code>. Hashtags só de ruído ou sensíveis = <code>sem_sinal</code>. Nunca se força um tema.</li>
+<li><b>Rótulo.</b> As duas hashtags mais frequentes do tema (por exemplo, "Streetwear · Moda", "Humor · Meme", "ラーメン · 寿司"). A pessoa renomeia no <code>rotulos.json</code> que o script grava, e roda de novo com <code>--rotulos</code>.</li>
 </ol>
-<h3>Taxonomia inicial</h3>
-<table><tr><th>Tema</th><th>Exemplos de palavras-chave (comece por aqui e edite)</th></tr>
-<tr><td>Humor &amp; memes</td><td>meme, memes, humor, engraçado, funny, piada, comedy, zoeira, shitpost, relatable, kkk</td></tr>
-<tr><td>Moda &amp; estilo</td><td>moda, fashion, outfit, look, style, sneaker, tênis, roupa, menswear, streetwear, thrift, brechó</td></tr>
-<tr><td>Beleza &amp; cuidados</td><td>beleza, makeup, maquiagem, skincare, cabelo, hair, unhas, nails, perfume</td></tr>
-<tr><td>Comida &amp; bebida</td><td>receita, recipe, comida, food, chef, restaurante, café, coffee, drink, sobremesa, pizza</td></tr>
-<tr><td>Treino &amp; esporte</td><td>treino, workout, gym, academia, fitness, corrida, running, futebol, football, esporte</td></tr>
-<tr><td>Viagem &amp; lugares</td><td>viagem, travel, trip, praia, beach, trilha, hotel, destino, roteiro, mochilão</td></tr>
-<tr><td>Casa &amp; decoração</td><td>decoração, decor, casa, home, interiores, reforma, diy, móveis, plantas, jardim</td></tr>
-<tr><td>Música</td><td>música, music, beat, show, banda, dj, playlist, guitarra, violão, album</td></tr>
-<tr><td>Cinema, séries &amp; TV</td><td>filme, movie, série, serie, cinema, netflix, anime, trailer, ator</td></tr>
-<tr><td>Games</td><td>game, games, gamer, gameplay, playstation, xbox, nintendo, minecraft, rpg</td></tr>
-<tr><td>Pets &amp; animais</td><td>pet, cachorro, dog, gato, cat, animais, filhote, puppy</td></tr>
-<tr><td>Carros &amp; motos</td><td>carro, car, moto, motor, automotivo, drift, tuning</td></tr>
-<tr><td>Design &amp; arte</td><td>design, arte, art, ilustração, illustration, tipografia, branding, figma, desenho, drawing</td></tr>
-<tr><td>Fotografia &amp; vídeo</td><td>foto, photo, fotografia, camera, filmmaker, edição, editing, capcut</td></tr>
-<tr><td>Tecnologia &amp; IA</td><td>ia, ai, chatgpt, claude, gemini, prompt, gadget, iphone, mac, tech</td></tr>
-<tr><td>Programação</td><td>código, code, coding, github, python, javascript, api, dev, developer</td></tr>
-<tr><td>Negócios &amp; dinheiro</td><td>negócios, business, dinheiro, money, investir, invest, marketing, empreendedor, startup</td></tr>
-<tr><td>Carreira &amp; estudos</td><td>carreira, career, estudo, study, faculdade, concurso, curso, entrevista, aprender</td></tr>
-<tr><td>Hábitos &amp; produtividade</td><td>rotina, routine, hábito, habit, produtividade, foco, planner, organização</td></tr>
-<tr><td>Frases &amp; reflexões</td><td>frase, quote, reflexão, motivação, mindset, poema</td></tr></table>
-<div class="note"><b>Temas sensíveis não viram tema nomeado.</b> Política, religião, saúde e sexo ficam fora da taxonomia: quem cair neles vai para <code>Sem tema</code>, nunca para um slide. É a mesma postura do pipeline do WhatsApp. Se a pessoa quiser um tema assim, é decisão dela, no <code>themes.json</code>, sabendo que o resultado é pessoal.</div>
-<h3>Descoberta: o passo que torna isso útil para qualquer pessoa</h3>
-<p>Depois da primeira passada, olhe a fatia <code>Sem tema</code> + <code>Misto</code>.</p>
-<ul>
-<li><b>Até 20%:</b> aceite e siga.</li>
-<li><b>Acima de 20%:</b> a taxonomia não cobre essa pessoa. Liste as 30 hashtags e as 30 palavras mais frequentes <b>dentro dessa fatia</b> (só agregados, sem texto de post nem @), proponha de 1 a 5 temas novos com palavras-chave tiradas dali, mostre à pessoa, e rode de novo depois que ela aprovar.</li>
-<li><b>Muitos posts sem legenda nem hashtag</b> (típico de quem salva meme): o texto não diz nada. Nesse caso a regra honesta é reportar "X% sem texto classificável" e <b>usar formato, mês e horário como protagonistas</b> (veja o contrato dos slides), em vez de forçar um tema.</li>
-<li><b>Versão 2:</b> classificar com um modelo de linguagem sobre hashtags e resumo, guardando a confiança de cada classificação.</li>
-</ul>
-<p>Cada post recebe <b>um</b> tema; posts multitema perdem os secundários. Registre no <code>stats</code> o percentual de <code>Sem tema</code> e de <code>Misto</code> e mostre no rodapé.</p>
+<div class="note"><b>Temas sensíveis nunca viram tema, rótulo, slide nem persona,</b> e nenhuma contagem por categoria sensível é gravada. Se a maior parte da coleção é reservada, a retrospectiva diz "só X% dos posts têm tema que possamos mostrar" e conta a história por formato e ritmo.</div>
+<p>Quando <code>misto</code> + <code>sem_tema</code> passa de 20%, o script avisa para <b>revisar os rótulos com a pessoa</b>. Pessoa quase sem hashtag (por exemplo, quem salva meme) não é um erro: o relatório mostra o percentual e dá destaque ao que existe.</p>
 
 <h2 id="etapa-4">Etapa 4 · Agregação</h2>
-<p>Um script conta tudo e grava <code>stats-AAAA.json</code>. Nenhuma etapa depois recalcula número "de cabeça".</p>
+<p>O script conta tudo e grava <code>stats.json</code>. Nenhuma etapa depois recalcula número "de cabeça". Percentual = <code>contagem ÷ total coletado</code>.</p>
 <table><tr><th>Agregação</th><th>Como é calculada</th></tr>
-<tr><td>Por mês</td><td>7 primeiros caracteres de <code>post_creation_time</code> (<code>AAAA-MM</code>)</td></tr>
-<tr><td>Por formato</td><td><code>carousel</code> se <code>is_carousel</code>; senão <code>post_type</code>/<code>media_type</code> em minúsculas</td></tr>
-<tr><td>Por criador</td><td>Contador de <code>username</code>, do maior para o menor</td></tr>
-<tr><td>Por hashtag</td><td>Cada hashtag em minúsculas, em todos os posts</td></tr>
-<tr><td>Por tema</td><td>Contador de <code>theme</code></td></tr>
-<tr><td>Mais curtidos</td><td>Linhas com <code>like_count</code> numérico, decrescente</td></tr>
-<tr><td>Recentes / antigos</td><td>Ordenados por <code>post_creation_time</code></td></tr></table>
-<p>Percentual = <code>contagem ÷ total coletado × 100</code>, arredondado na exibição. As somas de uma tela podem fechar em 99% ou 101%: avise no rodapé.</p>
-<pre><code>{
-  "query": { "since": "2026-01-01", "until": "2026-12-04", "sort_order": "desc", "limit_per_page": 100 },
-  "pages_fetched": 4,
-  "posts_collected": 325,
-  "total_count_reported_by_api": 335,
-  "stopped_reason": "pagination complete (has_next_page false)",
-  "complete": true,
-  "by_month_post_creation": { "2026-10": 57 },
-  "by_type": { "reel": 289, "carousel": 26, "post": 10 },
-  "top_hashtags": [["#ai", 20]],
-  "theme_counts": { "Moda &amp; estilo": 41 },
-  "sem_tema_pct": 12, "misto_pct": 4
-}</code></pre>
-<p>As coleções acima estão abreviadas; no arquivo real vêm completas.</p>
-<h3>Números do caso real, para conferir o seu script</h3>
+<tr><td>Mês, dia da semana, hora</td><td>Da data de criação do post (hora só se existir em 80% ou mais dos posts)</td></tr>
+<tr><td>Formato</td><td><code>carrossel</code> se <code>is_carousel</code>; senão o tipo do post</td></tr>
+<tr><td>Criadores</td><td>Nº de distintos e quanto o nº 1 aparece (sem nomes)</td></tr>
+<tr><td>Temas</td><td>Contagem por tema descoberto, <code>misto</code>, <code>sem_tema</code>, <code>sem_sinal</code></td></tr>
+<tr><td>Nº efetivo de temas</td><td><code>exp(entropia)</code> da distribuição por tema: quantos temas "de verdade" a pessoa tem</td></tr>
+<tr><td>Fases</td><td>Tema líder na primeira e na segunda metade, com ganho mínimo em pontos percentuais</td></tr>
+<tr><td>Curtidas</td><td>Só números (mediana e maior), nunca o post</td></tr></table>
+<p>As somas fecham: temas + <code>misto</code> + <code>sem_tema</code> + <code>sem_sinal</code> = total (há teste para isso).</p>
+<h3>Números do caso de referência (para conferir os totais do seu script)</h3>
 <table><tr><th>Métrica</th><th>Valor</th></tr>
-<tr><td>Coletados</td><td>325</td></tr>
+<tr><td>Coletados</td><td>325 de 335 (97%)</td></tr>
 <tr><td>Reels / carrosséis / posts</td><td>289 (89%) / 26 (8%) / 10 (3%)</td></tr>
 <tr><td>Mês de pico (criação)</td><td>Outubro, 57</td></tr>
-<tr><td>Set + Out + Nov</td><td>142 (44%)</td></tr>
-<tr><td>Criadores distintos</td><td>271 (o nº 1 com 7 salvos)</td></tr>
-<tr><td>Hashtag nº 1</td><td>#ai, 20</td></tr>
-<tr><td colspan="2"><i>Estes números são de um perfil de tecnologia e foram calculados com a taxonomia antiga (13 temas, first-match). Com a pontuação nova os temas mudam: use só os totais (coletados, formato, mês) para conferir o script.</i></td></tr></table>
-<p>Por mês de criação em 2026: jan 20, fev 16, mar 25, abr 11, mai 24, jun 24, jul 28, ago 12, set 38, out 57, nov 47, dez 4. Somando os 19 criados em 2025 e salvos em 2026, fecha nos 325.</p>
+<tr><td>Criadores distintos</td><td>271 (o nº 1 com 7 salvos)</td></tr></table>
+<p>Por mês de criação em 2026: jan 20, fev 16, mar 25, abr 11, mai 24, jun 24, jul 28, ago 12, set 38, out 57, nov 47, dez 4. Os 19 criados em 2025 e salvos em 2026 fecham o total.</p>
 
-<h2 id="etapa-5">Etapa 5 · Derivados e exemplos</h2>
+<h2 id="etapa-5">Etapa 5 · Termo de interesse e exemplos</h2>
 <ul>
-<li><b>Termo de interesse (opcional):</b> a <b>pessoa escolhe</b> uma palavra que quer contar ("Japão", "Zara", "gatos", "Flamengo"). Conte em quantas linhas ela aparece nas hashtags (ou na legenda, durante a coleta). Menos de 3 ocorrências: o slide é pulado. Nunca escolha o termo por conta própria a partir dos dados de outra pessoa.</li>
-<li><b>Fases do ano:</b> compare o tema líder da primeira e da segunda metade do ano (ou por trimestre). Só vira slide se a liderança <b>mudou</b>.</li>
-<li><b>Ritmo:</b> dia da semana e faixa horária de criação do post. Para quem tem pouco texto, é frequentemente o que sobra de mais interessante.</li>
-<li><b>Exemplos por tema:</b> de 3 a 5 linhas reais por tema que vira slide, com um título curto escrito por você. Se o resumo não tem @ nem link (modo anônimo), cite só tema, mês e formato.</li>
+<li><b>Termo escolhido pela pessoa</b> (<code>--termo Japão</code>): conta quantos posts o trazem nas hashtags ou termos. Menos de 3 ocorrências, ou termo reservado: o slide é pulado.</li>
+<li><b>Fases do ano:</b> só viram slide se o tema líder mudou <b>e</b> o novo líder ganhou pelo menos 10 pontos percentuais. Diferença pequena é ruído, não "fase".</li>
 </ul>
-<p>Guarde isso junto do <code>stats</code> (<code>derived.json</code>). A Etapa 6 só pode citar o que estiver nessa lista.</p>
 
-<h2 id="etapa-6">Etapa 6 · Contrato dos slides e prompts</h2>
-<div class="note"><b>Os slides não são fixos.</b> Cada slide tem uma <b>condição</b> para existir e um <b>fallback</b>, como no pipeline do WhatsApp. Uma pessoa que só salva moda, comida ou meme recebe os slides que os dados dela sustentam, e não os de outra pessoa. O número de slides varia (em geral de 8 a 14).</div>
-<h3>Cardápio de slides</h3>
+<h2 id="etapa-6">Etapa 6 · Rodar e o contrato dos slides</h2>
+<pre><code>python3 -m muse saved-2026-summary.json --cobertura "325 de 335"
+# opções: --termo Japão · --rotulos rotulos.json · --config muse/config.json · --json</code></pre>
+<p>Gera em <code>saida/muse/</code>: <code>conteudo.md</code> (slides), <code>stats.json</code> (agregados) e <code>rotulos.json</code> (temas editáveis). Códigos de saída: <code>0</code> ok · <code>1</code> menos de 10 posts · <code>2</code> arquivo não encontrado.</p>
+<div class="note"><b>Os slides não são fixos.</b> Cada slide tem uma <b>condição</b> para existir e um <b>fallback</b>. Quem salva moda, comida ou meme recebe os slides que os dados dela sustentam. Os slides que não existiram aparecem em "Notas de método", com o motivo. <b>Todo corte é relativo ao tamanho da coleção</b> e fica em <code>muse/config.json</code>, com o motivo de cada um.</div>
 <table><tr><th>Slide</th><th>Existe se…</th><th>Senão</th></tr>
-<tr><td>Capa e tamanho da coleção</td><td>sempre (com menos de 30 salvos, avise que é amostra pequena)</td><td>—</td></tr>
+<tr><td>Capa</td><td>sempre (aviso se tiver menos de 30 posts)</td><td>—</td></tr>
 <tr><td>Formato</td><td>sempre</td><td>—</td></tr>
-<tr><td>Mês de pico</td><td>há dados em 3 ou mais meses</td><td>pular</td></tr>
-<tr><td>Ritmo (dia e horário)</td><td>horário disponível em 80% dos posts</td><td>pular</td></tr>
-<tr><td>Mapa de temas</td><td><code>Sem tema</code> + <code>Misto</code> até 50%</td><td>vira "o que não coube em tema" com formato e ritmo</td></tr>
-<tr><td>Um slide por tema dominante</td><td>cada um dos até 3 maiores temas com pelo menos 8% do total</td><td>nenhum tema chega a 8%: slide único "você é de tudo um pouco"</td></tr>
-<tr><td>Criadores (só agregado)</td><td>sempre: nº de criadores distintos e quanto o nº 1 concentra</td><td>—</td></tr>
-<tr><td>Hashtags</td><td>pelo menos 10 posts com hashtag</td><td>pular (comum em memes)</td></tr>
-<tr><td>Alcance (mais curtidos)</td><td><code>like_count</code> presente em 50% ou mais</td><td>pular</td></tr>
-<tr><td>Fases do ano</td><td>o tema líder mudou entre as metades</td><td>pular</td></tr>
-<tr><td>Termo de interesse</td><td>a pessoa escolheu e há 3 ou mais ocorrências</td><td>pular</td></tr>
-<tr><td>Persona</td><td>sempre</td><td>—</td></tr>
-<tr><td>Fechamento com tabela-resumo</td><td>sempre</td><td>—</td></tr></table>
-<h3>Persona: regra, não palpite</h3>
-<p>A persona sai de um índice calculado, nunca de uma frase pronta. O título leva o nome do tema da própria pessoa.</p>
-<table><tr><th>Se…</th><th>Arquétipo</th><th>Título (exemplos)</th></tr>
-<tr><td>tema nº 1 ≥ 40% dos temáticos</td><td>Especialista</td><td>"Especialista em {tema}"</td></tr>
-<tr><td>os 2 maiores somam ≥ 55% e o nº 1 &lt; 40%</td><td>Dupla</td><td>"{tema1} + {tema2}"</td></tr>
-<tr><td>7 ou mais temas com ≥ 5% e nº 1 &lt; 20%</td><td>Eclético</td><td>"Curioso de tudo um pouco"</td></tr>
-<tr><td>um trimestre concentra ≥ 50% dos posts</td><td>Em ondas</td><td>"Saves em modo maratona"</td></tr>
-<tr><td>formato dominante ≥ 85% e ritmo noturno ou de madrugada</td><td>Do feed</td><td>"Rolando o feed de madrugada"</td></tr>
-<tr><td>nenhuma regra acima</td><td>Equilibrado</td><td>"Equilibrado entre {tema1} e {tema2}"</td></tr></table>
-<p>O texto do slide traz o número que justifica a escolha (por exemplo, "58% dos seus salvos são de moda"). Os nomes dos arquétipos são editáveis.</p>
-<h3>Prompts (templates)</h3>
-<div class="note"><b>São templates reconstruídos</b> a partir das etapas executadas, prontos para reutilizar. A restrição "use só os dados fornecidos" é a parte mais importante, em todos.</div>
-<h3>Template A · Coleta</h3>
-<pre><code>Busque TODOS os posts salvos da minha conta no período de
-&lt;AAAA-01-01&gt; a &lt;data da coleta&gt;, em páginas de 100, ordem
-decrescente, até has_next_page ser falso.
-Para cada post, devolva só o resumo compacto: data de criação,
-tipo/formato, se é carrossel, curtidas, comentários, hashtags e
-um id anônimo do criador (sem @ e sem link). Não devolva a legenda.
-Classifique o tema pelo themes.json anexado (pontuação por palavra
-inteira; empate = Misto; zero = Sem tema).
-Se houver 429, pare e reporte o que já coletou. Se o total coletado
-divergir do total reportado pela API, reporte os dois.</code></pre>
-<h3>Template B · Síntese e persona</h3>
-<pre><code>A partir apenas do stats e dos exemplos anexados, responda:
-1. Qual é o formato dominante e com que percentual?
-2. Qual é o mês de pico e quanto o trimestre de pico concentra?
-3. Quais são os temas com pelo menos 8% e quanto somam?
-4. Quanto é "Sem tema" + "Misto"? Se passar de 20%, liste as 30
-   hashtags e as 30 palavras mais frequentes nessa fatia.
-5. O salvamento é concentrado ou disperso? Use nº de criadores
-   distintos e a contagem do criador nº 1.
-6. O tema líder muda entre as metades do ano? Se não, diga "sem mudança".
-7. Aplique a tabela de persona (regra, não palpite) e cite o número.
-Não invente número, criador, hashtag ou post. Se faltar dado,
-escreva "sem dado" e marque o slide correspondente como pulado.
-Não presuma profissão, gostos ou trabalho da pessoa.</code></pre>
-<h3>Template C · Slides</h3>
-<pre><code>Monte o Markdown da retrospectiva a partir do stats e dos exemplos
-anexados, usando o cardápio de slides com as condições e fallbacks
-(pule o que não tiver dado). Um bloco por slide, sempre com:
-kicker, título, número de destaque, texto principal, texto de
-apoio e dados (tabela ou lista).
+<tr><td>Mês de pico</td><td>posts em 3 ou mais meses</td><td>pular</td></tr>
+<tr><td>Ritmo</td><td>hora em 80% ou mais dos posts</td><td>pular</td></tr>
+<tr><td>Mapa de temas</td><td>há temas e <code>misto</code> + <code>sem_tema</code> + <code>sem_sinal</code> ≤ 50%</td><td>slide "falam por imagem" se ≥ 50% sem hashtag utilizável</td></tr>
+<tr><td>Um slide por tema</td><td>até 3 temas com 8% ou mais (e pelo menos 3 posts)</td><td>"tudo um pouco", só se há temas suficientes</td></tr>
+<tr><td>Criadores (agregado)</td><td>há <code>creator_id</code></td><td>pular</td></tr>
+<tr><td>Hashtags</td><td>10 ou mais posts com hashtag utilizável</td><td>pular</td></tr>
+<tr><td>Alcance</td><td>curtidas em 50% ou mais dos posts</td><td>pular</td></tr>
+<tr><td>Fases</td><td>mudança de líder com ganho ≥ 10 p.p.</td><td>pular</td></tr>
+<tr><td>Termo</td><td>a pessoa escolheu e há 3 ou mais</td><td>pular</td></tr>
+<tr><td>Persona e resumo</td><td>sempre</td><td>—</td></tr></table>
+<h3>Persona: regra sobre números, não palpite</h3>
+<table><tr><th>Se…</th><th>Persona</th></tr>
+<tr><td>tema nº 1 tem 40% ou mais dos posts com tema</td><td>Especialista em {tema}</td></tr>
+<tr><td>os 2 maiores somam 55% ou mais</td><td>{tema 1} + {tema 2}</td></tr>
+<tr><td>nº efetivo de temas ≥ 6 e o maior tem até 20%</td><td>Curioso de tudo um pouco</td></tr>
+<tr><td>3 meses seguidos concentram 50% ou mais</td><td>Salvos em modo maratona</td></tr>
+<tr><td>um formato tem 85% ou mais (e 50% ou mais à noite)</td><td>Rolando o feed de madrugada / Fiel aos {formato}s</td></tr>
+<tr><td>poucos posts com tema (menos de 30%)</td><td>Um feed sem rótulo (formato e ritmo contam a história)</td></tr>
+<tr><td>demais casos</td><td>Equilibrado entre {tema 1} e {tema 2}</td></tr></table>
+<p>As regras de tema só valem quando pelo menos 30% dos posts têm tema. Todo texto traz o número que justifica a escolha.</p>
 
-Regras:
-- Todo número vem do stats anexado, copiado sem recalcular.
-- Todo exemplo vem da lista de exemplos.
-- Nomeie os temas com os rótulos do themes.json, nunca com termos
-  de outro perfil. Não mencione trabalho, ferramentas, código nem
-  qualquer assunto que não esteja nos dados desta pessoa.
-- Títulos curtos e diretos, em segunda pessoa, no tom do conteúdo
-  (um perfil de memes pode ser leve; um de estudos, mais sóbrio).
-- Rodapé: o agrupamento por mês usa a data de criação do post;
-  informe a cobertura e o % de "Sem tema" + "Misto".</code></pre>
+<h3>Prompt para o Muse (coleta)</h3>
+<pre><code>Busque TODOS os posts salvos da minha conta de &lt;AAAA-01-01&gt; até hoje, em
+páginas de 100, até has_next_page ser falso. Se houver 429, pare e reporte
+o que já coletou. Deduplique por media_id.
+Para cada post devolva SÓ: media_id, post_creation_time, post_type,
+media_type, is_carousel, like_count, comment_count, hashtags e
+"creator_id" (número sequencial anônimo; o mesmo criador, o mesmo número).
+NÃO inclua username, link, legenda nem tema. Entregue em um JSON
+(saved-AAAA-summary.json) e reporte: coletados × total_count da API.</code></pre>
+<p>Não peça tema ao Muse: o tema é descoberto pelo script, a partir das hashtags, e isso funciona para qualquer assunto e idioma.</p>
 
 <h2 id="etapa-7">Etapa 7 · Conteúdo e renderização</h2>
 <p>O entregável é um <b>Markdown de conteúdo</b>, não o HTML. Cada slide vira um bloco com campos nomeados (kicker, título, número de destaque, texto principal, texto de apoio, dados), para que qualquer pessoa monte o HTML, o vídeo ou os stories por fora.</p>
@@ -328,7 +225,7 @@ Regras:
 <li>☐ Nenhum título de tela veio de um <code>topic_summary</code> bruto? (Etapa 2)</li>
 <li>☐ O rodapé explica que "por mês" é mês de criação, não de salvamento? (Etapa 1)</li>
 <li>☐ A cobertura está declarada quando coletado ≠ reportado? Caso real: 325 de 335. (Etapa 1)</li>
-<li>☐ Cada slide existente cumpre a condição do cardápio, e os pulados têm o motivo anotado? (Etapa 6)</li>
+<li>☐ Cada slide existente cumpre a condição do cardápio, e os pulados têm o motivo anotado em "Notas de método"? (Etapa 6)</li>
 <li>☐ Nenhum texto presume profissão, gosto ou assunto que não está nos dados da pessoa? (Etapa 6)</li>
 <li>☐ O % de <code>Sem tema</code> + <code>Misto</code> está declarado? (Etapa 3)</li>
 <li>☐ <b>Você não misturou amostra com base completa?</b></li>
@@ -343,20 +240,23 @@ Regras:
 <tr><td><code>&lt;user_own_fbid&gt;</code></td><td>ID da conta, lido de variável de ambiente</td></tr></table>
 
 <h2 id="limites">Limitações conhecidas</h2>
+<p>Seja honesto com a pessoa sobre estes limites. O fluxo foi testado com <b>9 perfis fictícios</b> (moda, comida, memes sem hashtag, futebol em espanhol, japonês, coleção pequena, eclético com 2.000 posts, concurso, conteúdo reservado), mas <b>ainda não com centenas de contas reais</b>.</p>
 <ul>
-<li><b>Não existe mês de salvamento.</b> A linha do tempo é por data de criação do post (no caso real, 19 dos 325 foram criados em 2025).</li>
-<li><b>A coleta pode vir incompleta sem erro.</b> 325 de 335 (97%). Trate <code>posts_collected</code> e <code>total_count_reported_by_api</code> como fatos separados.</li>
-<li><b>Tema é aproximação por regra.</b> Quem salva conteúdo sem legenda e sem hashtag (memes, por exemplo) terá muito <code>Sem tema</code>: o guia trata isso mostrando o percentual e dando destaque a formato e ritmo. Numa v2, classifique com modelo de linguagem e guarde a confiança.</li>
-<li><b>Carrossel tem precedência sobre o tipo.</b> Um carrossel de vídeos conta como carrossel, não como reel. Documente a sua escolha.</li>
-<li><b>Curtidas e comentários são dos posts,</b> não da pessoa: medem o quanto o que você salvou viralizou.</li>
+<li><b>Não existe mês de salvamento.</b> A linha do tempo é por data de criação do post (no caso de referência, 19 dos 325 foram criados em 2025).</li>
+<li><b>A coleta pode vir incompleta sem erro.</b> 325 de 335 (97%). Trate coletados e <code>total_count</code> como fatos separados.</li>
+<li><b>Os temas dependem das hashtags.</b> Hashtags coladas ("lookdodia", "rotinadeestudos") ficam ilegíveis como rótulo; por isso o script grava <code>rotulos.json</code> para a pessoa renomear. Posts sem hashtag não ganham tema: ficam em <code>sem_sinal</code>, e o relatório diz quanto.</li>
+<li><b>O filtro de assunto sensível é o léxico do projeto,</b> em português e com cobertura limitada. Um termo que o léxico não conhece passa. Na dúvida, adicione o termo ao léxico com o motivo.</li>
+<li><b>Os cortes (8%, 40%, 50%...) são parâmetros iniciais</b> em <code>muse/config.json</code>, validados só em dados fictícios. Ajuste com dados reais e anote o motivo.</li>
+<li><b>A persona é uma regra sobre números,</b> não uma leitura da pessoa. Pode ser renomeada.</li>
+<li><b>Curtidas e comentários são dos posts,</b> não da pessoa.</li>
 <li><b>Dezembro é parcial</b> se a coleta for antes do fim do ano.</li>
-<li><b>O pipeline não lê o conteúdo visual.</b> Só legenda, hashtags, metadados e contadores.</li>
+<li><b>O pipeline não lê o conteúdo visual.</b> Só hashtags, metadados e contadores.</li>
 </ul>
 
 <h2 id="arquivos">O que vai para o repositório público</h2>
 <table><tr><th>Arquivo</th><th>Etapa</th><th>Público?</th></tr>
 <tr><td><code>saved-AAAA-summary.json</code></td><td>2–3</td><td>Não, sem revisão e anonimização</td></tr>
-<tr><td><code>stats-AAAA.json</code></td><td>4</td><td>Sim, é o agregado</td></tr>
+<tr><td><code>saida/muse/stats.json</code></td><td>4</td><td>Sim, é o agregado</td></tr>
 <tr><td>Notas de derivados</td><td>5</td><td>Sim, revisadas</td></tr>
 <tr><td><code>retrospectiva-AAAA-conteudo.md</code></td><td>7</td><td>Sim, é o entregável</td></tr>
 <tr><td>HTML, stories ou vídeo</td><td>depois da 7</td><td>Sim, é só renderização</td></tr></table>

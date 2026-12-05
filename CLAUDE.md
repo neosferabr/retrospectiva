@@ -56,7 +56,8 @@ Detalhes e LGPD: [`PRIVACIDADE.md`](PRIVACIDADE.md).
 - `retrospectiva/render/template.html`: motor visual dos stories (HTML, CSS e SVG, sem dependências).
 - `exemplos/gerar_exemplos.py`: dados 100% fictícios para testes e demos.
 - `docs/`: site do GitHub Pages (passo a passo, exemplos, estúdio de templates).
-- `docs/muse/`: guia do fluxo alternativo via Muse (salvos do Instagram). É **documentação à parte**, fora do pipeline local: não existe comando `retrospectiva` para ele, e o conteúdo passa pela nuvem. Não o misture com o fluxo do WhatsApp.
+- `muse/`: fluxo **separado** dos salvos do Instagram via Muse (`python3 -m muse resumo.json`). Os temas e a persona são descobertos a partir das hashtags de cada pessoa (sem taxonomia fixa); os cortes ficam em `muse/config.json`. Reaproveita o léxico sensível de `guardrails`. A coleta passa pela nuvem do Muse: avise a pessoa. Trabalhe só com o `--json` e com `saida/muse/stats.json`; o resumo de entrada já vem anônimo (sem @ nem link), mas não o abra sem necessidade. Não misture com o fluxo do WhatsApp.
+- `docs/muse/`: guia desse fluxo.
 
 ## Comandos
 
@@ -73,3 +74,4 @@ python3 -m retrospectiva whatsapp "<arquivo>" --abrir
 - Todo destaque textual respeita o anonimato mínimo (k pessoas distintas). Não afrouxe o `k`.
 - Nada de contagem por categoria sensível em arquivo gerado ou em `--json`.
 - Novos termos de léxico entram com o motivo no PR. Na dúvida, bloqueie.
+- No fluxo `muse/`: nenhum tema, rótulo ou texto pode presumir o perfil de quem salvou. Todo corte novo vai para `muse/config.json` com o motivo, e todo slide novo precisa de condição, fallback e teste em `tests/test_muse.py`.

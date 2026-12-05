@@ -1,4 +1,4 @@
-.PHONY: teste exemplos site
+.PHONY: teste exemplos site muse-exemplos
 
 teste:
 	python3 -m unittest discover -s tests
@@ -16,3 +16,7 @@ site: exemplos
 	python3 -m retrospectiva instagram exemplos/dados/instagram-exemplo.zip --mostrar-contas --saida docs/exemplos --nome-arquivo instagram
 	python3 -m retrospectiva contatos exemplos/dados/contatos-exemplo.vcf --saida docs/exemplos --nome-arquivo agenda
 	rm -f docs/exemplos/*.json
+
+# Perfis fictícios do fluxo Muse (para testar a adaptação a cada contexto)
+muse-exemplos:
+	python3 exemplos/muse_perfis.py exemplos/dados/muse
