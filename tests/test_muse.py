@@ -86,6 +86,17 @@ class MuseTests(unittest.TestCase):
         self.assertEqual(st["persona"]["arquetipo"], "sem_rotulo")
         self.assertNotIn("Doces", st["persona"]["titulo"])
 
+    def test_cauda_longa_agrupa_variacoes_da_mesma_raiz(self):
+        st = self.stats["cauda_longa"]
+        sinais = {x for t in st["temas"] for x in t["sinais"]}
+        self.assertIn("design", sinais)
+        com_sinal = st["total"] - st["sem_sinal"]
+        self.assertGreaterEqual(100 * st["tematicos"] / com_sinal, 60)
+
+    def test_lista_de_hashtags_mostra_contagem_original_nao_a_expandida(self):
+        real = sum(1 for p in muse_perfis.gerar("cauda_longa") if "design" in p["hashtags"])
+        self.assertEqual(dict(self.stats["cauda_longa"]["hashtags_top"])["design"], real)
+
     def test_colecao_pequena_avisa(self):
         self.assertIn("Coleção pequena", self.md["pequeno"])
         self.assertNotIn("Coleção pequena", self.md["moda"])

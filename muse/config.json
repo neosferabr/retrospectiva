@@ -28,23 +28,21 @@
     "tiktok"
   ],
   "max_df": 0.5,
-  "min_support_pct": 1.0,
+  "min_support_pct": 0.5,
   "min_support_abs": 3,
-  "afinidade_membro": 0.3,
-  "min_posts_tema_pct": 2.0,
+  "afinidade_membro": 0.25,
+  "min_posts_tema_pct": 1.0,
   "min_posts_tema_abs": 3,
   "max_temas": 12,
   "tema_slide_min_pct": 8,
   "tema_slide_min_abs": 3,
   "max_slides_tema": 3,
-  "mapa_max_sem_tema_pct": 50,
   "descoberta_acima_pct": 20,
   "ritmo_min_com_hora_pct": 80,
   "hashtags_min_posts": 10,
   "alcance_min_pct": 50,
   "mes_min_meses": 3,
   "fases_min_posts_por_metade": 8,
-  "tematicos_min_pct_persona": 30,
   "persona": {
     "especialista_top1_pct": 40,
     "dupla_top2_pct": 55,
@@ -62,7 +60,17 @@
     "descoberta_acima_pct": "acima disso, o relatório pede revisão dos temas com a pessoa",
     "persona": "regras sobre índices calculados (concentração, número efetivo de temas, ritmo); nenhum nome de tema é fixo",
     "fases_min_delta_pct": "a liderança só vira 'fase' se o tema que sobe ganhou pelo menos isso em pontos percentuais; sem isso, diferença pequena vira ruído",
-    "tudo_um_pouco": "só se diz 'tudo um pouco' quando há tema suficiente para sustentar a frase"
+    "tudo_um_pouco": "só se diz 'tudo um pouco' quando há tema suficiente para sustentar a frase",
+    "stem_min_len": "hashtag frequente vale para quem a contém, se tiver pelo menos este tamanho (evita 'art' dentro de 'smart'); em escritas densas basta 2 caracteres",
+    "min_support_pct": "posts de cauda longa: o apoio mínimo é baixo (piso de 3 posts) para a hashtag poder virar tema",
+    "afinidade_semente": "uma hashtag entra no tema se a maioria dos posts dela também tem a hashtag-semente (ex.: quase todo post com #webdesign tem 'design')",
+    "fundir_sobreposicao": "dois temas viram um se a maioria dos posts do menor também tem sinais do maior: evita quebrar um assunto em pedaços só porque as pessoas usam hashtags diferentes",
+    "tematicos_min_pct": "com menos de 25% dos posts em algum tema, a retrospectiva não afirma tema nem persona por tema (pouca base); posts sem nenhuma hashtag não são falha de classificação, mas também não sustentam um tema"
   },
-  "fases_min_delta_pct": 10
+  "fases_min_delta_pct": 10,
+  "stem_min_len": 4,
+  "stem_min_len_denso": 2,
+  "afinidade_semente": 0.5,
+  "fundir_sobreposicao": 0.5,
+  "tematicos_min_pct": 25
 }

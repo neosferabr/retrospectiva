@@ -137,8 +137,10 @@ li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);f
 <p>Não existe lista de temas pronta. Uma lista pronta só serve para quem se parece com quem a escreveu. Em vez disso, o script (<code>muse/temas.py</code>) <b>descobre os temas de cada pessoa</b>, em qualquer idioma, só com contagem:</p>
 <ol>
 <li><b>Limpeza.</b> Saem hashtags de ruído de plataforma (<code>fyp</code>, <code>reels</code>, <code>viral</code>...), as genéricas demais (presentes em mais da metade dos posts) e as <b>sensíveis</b>, usando o mesmo léxico do pipeline do WhatsApp (política, religião, saúde, sexo, drogas, bebida e outras).</li>
-<li><b>Candidatas.</b> Ficam as hashtags com apoio mínimo, relativo ao tamanho da coleção.</li>
-<li><b>Agrupamento.</b> Da mais frequente para a menos, cada hashtag livre vira o centro de um tema. Entram nele as hashtags que, <b>em média</b>, aparecem junto das que já estão (a média evita juntar assuntos diferentes por uma hashtag-ponte).</li>
+<li><b>Raízes.</b> Uma hashtag frequente vale também para as hashtags que a contêm: quem usa <code>#webdesign</code>, <code>#uidesign</code> e <code>#branddesign</code> também fala de <code>design</code>, se <code>#design</code> aparece sozinha em outros posts. Sem isso, cada variação fica rara demais para formar tema (em contas reais as hashtags são de cauda longa).</li>
+<li><b>Candidatas.</b> Ficam as hashtags com apoio mínimo, relativo ao tamanho da coleção (piso de 3 posts).</li>
+<li><b>Agrupamento.</b> Da mais frequente para a menos, cada hashtag livre vira o centro de um tema. Entra nele quem tem ligação forte com a hashtag-semente (a maioria dos posts dela também tem a semente) ou boa afinidade média com o tema todo (evita juntar assuntos distintos por uma hashtag-ponte).</li>
+<li><b>Fusão.</b> Dois temas viram um se a maioria dos posts do menor também pertence ao maior (por exemplo, IA, Claude e ChatGPT).</li>
 <li><b>Atribuição.</b> O post vai para o tema com mais hashtags dele. Empate = <code>misto</code>. Hashtags só de ruído ou sensíveis = <code>sem_sinal</code>. Nunca se força um tema.</li>
 <li><b>Rótulo.</b> As duas hashtags mais frequentes do tema (por exemplo, "Streetwear · Moda", "Humor · Meme", "ラーメン · 寿司"). A pessoa renomeia no <code>rotulos.json</code> que o script grava, e roda de novo com <code>--rotulos</code>.</li>
 </ol>
@@ -180,7 +182,7 @@ li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);f
 <tr><td>Formato</td><td>sempre</td><td>—</td></tr>
 <tr><td>Mês de pico</td><td>posts em 3 ou mais meses</td><td>pular</td></tr>
 <tr><td>Ritmo</td><td>hora em 80% ou mais dos posts</td><td>pular</td></tr>
-<tr><td>Mapa de temas</td><td>há temas e <code>misto</code> + <code>sem_tema</code> + <code>sem_sinal</code> ≤ 50%</td><td>slide "falam por imagem" se ≥ 50% sem hashtag utilizável</td></tr>
+<tr><td>Mapa de temas</td><td>pelo menos 2 temas e 25% ou mais dos posts em algum tema</td><td>slide "falam por imagem" se ≥ 50% sem hashtag utilizável</td></tr>
 <tr><td>Um slide por tema</td><td>até 3 temas com 8% ou mais (e pelo menos 3 posts)</td><td>"tudo um pouco", só se há temas suficientes</td></tr>
 <tr><td>Criadores (agregado)</td><td>há <code>creator_id</code></td><td>pular</td></tr>
 <tr><td>Hashtags</td><td>10 ou mais posts com hashtag utilizável</td><td>pular</td></tr>
@@ -195,9 +197,9 @@ li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);f
 <tr><td>nº efetivo de temas ≥ 6 e o maior tem até 20%</td><td>Curioso de tudo um pouco</td></tr>
 <tr><td>3 meses seguidos concentram 50% ou mais</td><td>Salvos em modo maratona</td></tr>
 <tr><td>um formato tem 85% ou mais (e 50% ou mais à noite)</td><td>Rolando o feed de madrugada / Fiel aos {formato}s</td></tr>
-<tr><td>poucos posts com tema (menos de 30%)</td><td>Um feed sem rótulo (formato e ritmo contam a história)</td></tr>
+<tr><td>poucos posts com tema (menos de 25%)</td><td>Um feed sem rótulo (formato e ritmo contam a história)</td></tr>
 <tr><td>demais casos</td><td>Equilibrado entre {tema 1} e {tema 2}</td></tr></table>
-<p>As regras de tema só valem quando pelo menos 30% dos posts têm tema. Todo texto traz o número que justifica a escolha.</p>
+<p>As regras de tema só valem quando pelo menos 25% dos posts têm tema. Todo texto traz o número que justifica a escolha.</p>
 
 <h3>Prompt para o Muse (coleta)</h3>
 <pre><code>Busque TODOS os posts salvos da minha conta de &lt;AAAA-01-01&gt; até hoje, em
@@ -240,10 +242,12 @@ NÃO inclua username, link, legenda nem tema. Entregue em um JSON
 <tr><td><code>&lt;user_own_fbid&gt;</code></td><td>ID da conta, lido de variável de ambiente</td></tr></table>
 
 <h2 id="limites">Limitações conhecidas</h2>
-<p>Seja honesto com a pessoa sobre estes limites. O fluxo foi testado com <b>9 perfis fictícios</b> (moda, comida, memes sem hashtag, futebol em espanhol, japonês, coleção pequena, eclético com 2.000 posts, concurso, conteúdo reservado), mas <b>ainda não com centenas de contas reais</b>.</p>
+<p>Seja honesto com a pessoa sobre estes limites. O fluxo foi testado com <b>10 perfis fictícios</b> (moda, comida, memes sem hashtag, futebol em espanhol, japonês, coleção pequena, eclético com 2.000 posts, concurso, conteúdo reservado, hashtags de cauda longa) e com <b>uma conta real</b> de 338 posts. A conta real mostrou uma falha que os dados fictícios escondiam (só 11% dos posts entravam em algum tema, porque as hashtags reais são variações raras); a regra das raízes e a fusão de temas nasceram daí e levaram a cobertura a 31%. <b>Ainda não foi validado com centenas de contas.</b> Em uma conta real, cerca de 40% dos posts não tinham hashtag nenhuma: isso é normal e o relatório diz quanto.</p>
 <ul>
 <li><b>Não existe mês de salvamento.</b> A linha do tempo é por data de criação do post (no caso de referência, 19 dos 325 foram criados em 2025).</li>
 <li><b>A coleta pode vir incompleta sem erro.</b> 325 de 335 (97%). Trate coletados e <code>total_count</code> como fatos separados.</li>
+<li><b>A regra das raízes só reconhece uma raiz que aparece sozinha</b> como hashtag em algum post. Inferir raízes a partir de pedaços de palavra juntaria assuntos sem relação ("animation", "automation", "inspiration").</li>
+<li><b>Não há tradução entre idiomas:</b> <code>#viagem</code> e <code>#travel</code> viram temas separados, a menos que os posts se sobreponham ou a pessoa una os rótulos.</li>
 <li><b>Os temas dependem das hashtags.</b> Hashtags coladas ("lookdodia", "rotinadeestudos") ficam ilegíveis como rótulo; por isso o script grava <code>rotulos.json</code> para a pessoa renomear. Posts sem hashtag não ganham tema: ficam em <code>sem_sinal</code>, e o relatório diz quanto.</li>
 <li><b>O filtro de assunto sensível é o léxico do projeto,</b> em português e com cobertura limitada. Um termo que o léxico não conhece passa. Na dúvida, adicione o termo ao léxico com o motivo.</li>
 <li><b>Os cortes (8%, 40%, 50%...) são parâmetros iniciais</b> em <code>muse/config.json</code>, validados só em dados fictícios. Ajuste com dados reais e anote o motivo.</li>

@@ -29,7 +29,7 @@ def persona(st, cfg):
     n, temas = st["total"], st["temas"]
     ordem = [temas[t["indice"]] for t in st["top_temas"]]
     base = st["tematicos"] or 1
-    if st["tematicos_pct"] >= cfg["tematicos_min_pct_persona"] and ordem:
+    if st["tematicos_pct"] >= cfg["tematicos_min_pct"] and ordem:
         s1 = 100 * ordem[0]["posts"] / base
         s2 = s1 + (100 * ordem[1]["posts"] / base if len(ordem) > 1 else 0)
         if s1 >= c["especialista_top1_pct"]:
@@ -52,10 +52,10 @@ def persona(st, cfg):
                     "porque": f"{100 * qtd / n:.0f}% dos salvos são {plural(fmt)} e {st['noite_pct']:.0f}% foram postados entre 22h e 5h"}
         return {"arquetipo": "fiel_ao_formato", "titulo": f"Fiel aos {plural(fmt)}",
                 "porque": f"{100 * qtd / n:.0f}% da coleção é {fmt}"}
-    if st["tematicos_pct"] >= cfg["tematicos_min_pct_persona"] and len(ordem) > 1:
+    if st["tematicos_pct"] >= cfg["tematicos_min_pct"] and len(ordem) > 1:
         return {"arquetipo": "equilibrado", "titulo": f"Equilibrado entre {ordem[0]['rotulo']} e {ordem[1]['rotulo']}",
                 "porque": f"nenhum tema passa de {100 * ordem[0]['posts'] / base:.0f}% e o segundo vem logo atrás"}
-    if st["tematicos_pct"] >= cfg["tematicos_min_pct_persona"] and ordem:
+    if st["tematicos_pct"] >= cfg["tematicos_min_pct"] and ordem:
         return {"arquetipo": "foco_unico", "titulo": f"Em foco: {ordem[0]['rotulo']}",
                 "porque": f"é o único tema que se destaca ({ordem[0]['posts']} posts)"}
     return {"arquetipo": "sem_rotulo", "titulo": "Um feed sem rótulo",
@@ -94,7 +94,8 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
         tri = st["melhor_trimestre"]
         add(id="mes", kicker="Mês de pico", destaque=f(meses[pico]), titulo=f"{nome_mes(pico).capitalize()} foi o seu pico",
             texto=f"{meses[pico]} posts criados nesse mês.",
-            apoio=(f"Os 3 meses mais fortes seguidos somam {f(tri['posts'])} posts ({100 * tri['posts'] / n:.0f}%)." if tri else ""),
+            apoio=((f"Os 3 meses mais fortes seguidos somam {f(tri['posts'])} posts ({100 * tri['posts'] / n:.0f}%). " if tri else "")
+                   + (f"{st['criados_fora_do_ano']} posts foram criados antes de {ano} e salvos neste ano." if st["criados_fora_do_ano"] else "")).strip(),
             dados=[[nome_mes(k), v] for k, v in meses.items()])
     else:
         pula("mes", f"posts em apenas {len(meses)} mês(es)")
@@ -110,8 +111,7 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
     else:
         pula("ritmo", "hora indisponível em boa parte dos posts")
 
-    ruim = st["misto_pct"] + st["sem_tema_pct"] + st["sem_sinal_pct"]
-    if st["temas"] and ruim <= cfg["mapa_max_sem_tema_pct"]:
+    if len(st["temas"]) >= 2 and st["tematicos_pct"] >= cfg["tematicos_min_pct"]:
         add(id="mapa_temas", kicker="Mapa de temas", destaque=f"{len(st['temas'])}",
             titulo="Os assuntos que mais aparecem nos seus salvos",
             texto="Os temas nasceram das hashtags dos seus próprios posts, e não de uma lista pronta.",
@@ -133,7 +133,7 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
         add(id=f"tema:{t['semente']}", kicker="Tema", destaque=f"{t['pct']:.0f}%", titulo=t["rotulo"],
             texto=f"{f(t['posts'])} dos seus salvos são sobre {t['rotulo']}.",
             apoio="Hashtags que formam este tema: " + ", ".join("#" + s for s in t["sinais"]) + ".")
-    pode_ecletico = st["tematicos_pct"] >= cfg["tematicos_min_pct_persona"] and st["n_efetivo_temas"] >= cfg["persona"]["ecletico_n_efetivo"] / 2
+    pode_ecletico = st["tematicos_pct"] >= cfg["tematicos_min_pct"] and st["n_efetivo_temas"] >= cfg["persona"]["ecletico_n_efetivo"] / 2
     if st["temas"] and not dest and pode_ecletico:
         add(id="tudo_um_pouco", kicker="Tema", destaque=f"{st['n_efetivo_temas']:.0f}", titulo="Você é de tudo um pouco",
             texto="Nenhum assunto sozinho domina a sua coleção.", apoio=f"O maior tema tem {ordem[0]['pct']:.0f}% dos posts.")

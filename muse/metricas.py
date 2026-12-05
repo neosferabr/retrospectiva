@@ -49,7 +49,7 @@ def calcular(posts, cfg, rotulos=None, ano=None) -> dict:
     criadores = Counter(p.criador for p in posts if p.criador)
     curt = sorted((p.curtidas for p in posts if p.curtidas is not None), reverse=True)
 
-    hashtags = Counter(k for c in d["conjuntos"] for k in c)
+    hashtags = Counter(k for c in d["originais"] for k in c)
     probs = [ct[i] / tematicos for i in range(len(temas)) if tematicos and ct[i]]
     n_ef = math.exp(-sum(p * math.log(p) for p in probs)) if probs else 0.0
 
@@ -92,7 +92,7 @@ def calcular(posts, cfg, rotulos=None, ano=None) -> dict:
         "fases": fases,
         "criadores_distintos": len(criadores),
         "criador_1_posts": criadores.most_common(1)[0][1] if criadores else 0,
-        "posts_com_hashtag": sum(1 for c in d["conjuntos"] if c),
+        "posts_com_hashtag": sum(1 for c in d["originais"] if c),
         "hashtags_top": [[k, v] for k, v in hashtags.most_common(30)],
         "curtidas_disponiveis": len(curt),
         "curtidas_top": curt[:10],

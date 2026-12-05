@@ -36,6 +36,10 @@ PERFIS = {
                         sem_tag=0.1, formato={"carrossel": .55, "reel": .35, "post": .1}, horas=range(5, 23), meses=[1, 2, 3, 4, 9, 10, 11]),
     "reservado": dict(n=120, grupos=[(6, ["politica", "eleicoes", "oracao", "biblia"]), (1, ["receita", "doces"])],
                       sem_tag=0.1, formato={"reel": .7, "post": .3}, horas=range(8, 23), meses=range(1, 13)),
+    # hashtags de cauda longa, como em contas reais: cada post usa uma variação diferente da mesma raiz
+    "cauda_longa": dict(n=300, grupos=[(5, ["{p}design"]), (4, ["{p}fashion", "{p}style"]), (3, ["{p}travel"])],
+                        variantes=["graphic", "ui", "web", "brand", "motion", "product", "street", "solo", "city", "luxury"],
+                        sem_tag=0.35, formato={"reel": .85, "carrossel": .1, "post": .05}, horas=range(6, 23), meses=range(1, 13)),
 }
 
 
@@ -53,7 +57,14 @@ def gerar(nome: str, semente: int = 7) -> list:
         tags = []
         if rng.random() > p["sem_tag"]:
             _, pool = rng.choices(p["grupos"], weights=pesos_g)[0]
-            tags = rng.sample(pool, k=min(len(pool), rng.randint(1, 3)))
+            if "variantes" in p:
+                tags = [t.format(p=rng.choice(p["variantes"])) for t in rng.sample(pool, k=min(len(pool), 1))]
+                tags += [pool[0].format(p=rng.choice(p["variantes"]))] if rng.random() < .6 else []
+                if rng.random() < .25:  # parte dos posts também usa a raiz sozinha (#design, #fashion, #travel)
+                    raiz = next(r for r in ("design", "fashion", "style", "travel") if tags[0].endswith(r))
+                    tags.append(raiz)
+            else:
+                tags = rng.sample(pool, k=min(len(pool), rng.randint(1, 3)))
             if rng.random() < .3:
                 tags.append(rng.choice(RUIDO))
         formato = _escolhe(rng, p["formato"])
