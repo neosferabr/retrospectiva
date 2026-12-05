@@ -56,6 +56,7 @@ Detalhes e LGPD: [`PRIVACIDADE.md`](PRIVACIDADE.md).
 - `retrospectiva/render/template.html`: motor visual dos stories (HTML, CSS e SVG, sem dependências).
 - `exemplos/gerar_exemplos.py`: dados 100% fictícios para testes e demos.
 - `docs/`: site do GitHub Pages (passo a passo, exemplos, estúdio de templates).
+- `docs/muse/`: guia do fluxo alternativo via Muse (salvos do Instagram). É **documentação à parte**, fora do pipeline local: não existe comando `retrospectiva` para ele, e o conteúdo passa pela nuvem. Não o misture com o fluxo do WhatsApp.
 
 ## Comandos
 

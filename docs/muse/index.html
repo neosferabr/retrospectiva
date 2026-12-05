@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retrospectiva dos salvos do Instagram com o Muse · guia</title>
+<meta name="description" content="Fluxo alternativo, separado do WhatsApp: coleta dos posts salvos pelo Muse (Meta), classificação de tema, estatísticas e slides estilo Wrapped.">
+<style>
+:root{--bg:#F2F1EE;--surface:#fff;--sunk:#E9E7E2;--fg:#1C1A24;--muted:#615D6E;--line:#DCD9E2;--accent:#5A3CF0;--hot:#FF2E93;--ui:ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#111017;--surface:#1A1922;--sunk:#16151D;--fg:#EEECF4;--muted:#A29EAF;--line:#2C2A37;--accent:#A496FF}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--ui)}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+nav{border-bottom:1px solid var(--line);padding:16px 0}nav a{color:var(--muted);text-decoration:none;font-size:15px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1;letter-spacing:-.035em;margin:40px 0 14px}
+h2{font-size:30px;letter-spacing:-.02em;margin:56px 0 12px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:20px;margin:28px 0 8px}
+.lbl{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:20px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}th{background:var(--sunk)}
+pre,code{font-family:var(--mono);font-size:14px}code{background:var(--sunk);padding:1px 6px;border-radius:5px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;white-space:pre-wrap}pre code{background:none;padding:0}
+.note,.warn{border-radius:12px;padding:14px 18px;margin:18px 0;border:1px solid var(--line);background:var(--surface)}
+.warn{border-color:var(--hot)}.note b,.warn b{display:block;margin-bottom:2px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}.cmp h3{margin-top:0}
+li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="../">← Retrospectiva</a></div></nav>
+<main class="wrap">
+
+<div class="lbl" style="margin-top:40px">Fluxo alternativo · Muse (Meta)</div>
+<h1>Retrospectiva dos seus salvos do Instagram, com o Muse.</h1>
+<p class="lede">Um caminho <b>à parte</b> do WhatsApp: outra fonte de dados, outra técnica, outro passo a passo. Aqui os posts salvos são coletados pelo Muse, classificados por tema e contados por código. Só no fim entram os slides.</p>
+
+<h2 id="dois-caminhos" style="border-top:0;margin-top:32px">Dois caminhos, não um só</h2>
+<div class="cmp">
+  <div><h3>💬 WhatsApp (o projeto)</h3>
+    <ul>
+      <li>Fonte: exportação oficial da conversa</li>
+      <li>Roda <b>100% no seu computador</b>, Python puro</li>
+      <li>Comando: <code>python3 -m retrospectiva whatsapp</code></li>
+      <li>Saída: HTML com 7 stories, com guardrails e auditoria</li>
+      <li><a href="../#passo-a-passo">Passo a passo</a></li>
+    </ul></div>
+  <div><h3>🔖 Salvos do Instagram via Muse (esta página)</h3>
+    <ul>
+      <li>Fonte: sua conta, conectada ao Muse</li>
+      <li>A coleta passa pela <b>nuvem</b> (conector do Muse)</li>
+      <li>Pipeline de 8 etapas: coleta, resumo, tema, stats, narrativa</li>
+      <li>Saída: Markdown de conteúdo, depois HTML, vídeo ou stories</li>
+      <li>Sem relação com <code>retrospectiva instagram</code> (esse lê o ZIP oficial)</li>
+    </ul></div>
+</div>
+<div class="note"><b>Não misture os dois.</b> Os guardrails, a auditoria e as regras de anonimato do projeto valem para o fluxo do WhatsApp. O fluxo do Muse tem as próprias regras, descritas abaixo. Os números de manchete saem de código que conta, nunca do modelo de linguagem.</div>
+
+<h2 id="visao">O pipeline em uma visão</h2>
+<p>Não existe um prompt único que "faz o Wrapped". São oito etapas encadeadas, e cada uma só recebe o resultado enxuto da anterior.</p>
+<table>
+<tr><th>Etapa</th><th>Entrada</th><th>Processo</th><th>Saída</th></tr>
+<tr><td>0. Acesso</td><td>Conta do Instagram</td><td>Conectar e resolver a conta</td><td>ID da própria conta</td></tr>
+<tr><td>1. Coleta</td><td>ID, ano</td><td>Busca paginada dos salvos</td><td>Páginas em memória</td></tr>
+<tr><td>2. Resumo</td><td>Página bruta</td><td>Extrair campos e resumir a legenda</td><td><code>saved-AAAA-summary.json</code></td></tr>
+<tr><td>3. Temas</td><td>Resumo</td><td>Classificação por palavras-chave</td><td>Campo <code>theme</code></td></tr>
+<tr><td>4. Agregação</td><td>Resumo com temas</td><td>Contadores determinísticos</td><td><code>stats-AAAA.json</code></td></tr>
+<tr><td>5. Derivados</td><td>Resumo completo</td><td>Buscas por termo, fases, exemplos</td><td>Listas e contagens extras</td></tr>
+<tr><td>6. Narrativa</td><td>Stats e exemplos</td><td>Prompt com schema de slide</td><td>Rascunho dos slides</td></tr>
+<tr><td>7. Conteúdo</td><td>Rascunho revisado</td><td>Edição humana ou assistida</td><td>Markdown slide a slide</td></tr>
+<tr><td>8. Validação</td><td>Markdown e stats</td><td>Reconciliação de números</td><td>Pronto para HTML ou vídeo</td></tr>
+</table>
+<p><b>A regra que sustenta tudo:</b> número de manchete nunca vem do modelo. Vem da Etapa 4. O modelo só escreve o texto em volta de números já calculados.</p>
+<p>Os números de exemplo nesta página são de um caso de referência: <b>325 salvos em 2026</b>, 89% de reels, pico em outubro (57), Design + IA + Dev somando 61%. Troque pelos seus.</p>
+
+<h2 id="antes">Antes de começar</h2>
+<h3>Acesso e consentimento</h3>
+<ul>
+<li>A coleta só funciona na <b>sua própria conta</b>, conectada por você ao Muse. Nunca use o ID de outra pessoa e nunca publique o seu.</li>
+<li>Resolva a conta antes de qualquer leitura (no Muse, o comando <code>instagram-cli accounts</code>). Use como <code>--account-id</code> só o <code>user_fbid</code> da própria conta.</li>
+<li>Se um comando devolver <code>ok: false</code> com uma <code>consent_url</code>, abra o link e consinta. Só depois rode de novo.</li>
+<li>Se <code>accounts</code> vier vazio, a conta não está conectada. Isso <b>não</b> significa "zero salvos".</li>
+</ul>
+<h3>Privacidade</h3>
+<div class="warn"><b>Este caminho passa pela nuvem.</b> Os dados dos seus salvos trafegam pelo Muse (Meta) e, se você usar o Claude para escrever os slides, as saídas agregadas vão para a Anthropic. Se isso não serve para você, use o fluxo local do WhatsApp ou a exportação oficial do Instagram.</div>
+<ul>
+<li>Publique <b>código, prompts e o <code>stats</code> agregado</b>. Não publique o resumo post a post de uma conta real sem revisar: ele traz @ de terceiros, links e hashtags do seu histórico.</li>
+<li>A legenda completa <b>não é guardada</b> (Etapa 2). Mantenha isso no seu fork.</li>
+<li>No <code>.gitignore</code>: coletas brutas, o summary real e qualquer arquivo com ID de conta, cursor ou token.</li>
+<li>Sem nenhum @ de criador na tela final, a menos que você queira: eles são dados de outras pessoas. Prefira agregados ("271 criadores distintos, nenhum com mais de 7 salvos").</li>
+</ul>
+
+<h2 id="etapa-1">Etapa 1 · Coleta paginada</h2>
+<p>O comando de leitura é <code>saved-posts</code>. Cada página devolve <code>has_next_page</code> e <code>end_cursor</code>.</p>
+<pre><code>instagram-cli saved-posts \
+  --account-id &lt;user_own_fbid&gt; \
+  --since 2026-01-01 --until 2026-12-04 \
+  --sort-order desc --limit 100
+# páginas seguintes: acrescente --after &lt;end_cursor da página anterior&gt;</code></pre>
+<h3>O loop</h3>
+<ol>
+<li>Busque a página e <b>verifique o status antes de processar</b>. Chamada que falhou não é resultado vazio.</li>
+<li>Guarde o <code>total_count</code> da primeira página (no caso real, 335).</li>
+<li>Deduplique por <code>media_id</code>.</li>
+<li>Para cada post novo, gere já a linha do resumo (Etapa 2). Não guarde a página bruta.</li>
+<li>Avance com <code>end_cursor</code> como <code>--after</code> e espere cerca de 0,6 s entre páginas.</li>
+<li>Pare quando: <code>has_next_page</code> for falso; não houver <code>end_cursor</code>; o cursor repetir; uma página não trouxer item novo; ou ao atingir 60 páginas.</li>
+</ol>
+<h3>Erros que param a coleta</h3>
+<ul>
+<li><b>HTTP 429:</b> pare tudo. Não tente outro caminho nem "drible" o limite. Registre o que já foi coletado. Detecte o 429 no <b>campo <code>error</code></b>, nunca procurando "429" no corpo (IDs podem conter 429 por acaso).</li>
+<li><b>HTTP 500 repetido:</b> pare e reporte a cobertura parcial.</li>
+<li><b>HTTP 403 "operação desabilitada":</b> reconectar não resolve. Reporte como indisponível.</li>
+</ul>
+<h3>Cobertura do caso real</h3>
+<table><tr><th>Item</th><th>Valor</th></tr>
+<tr><td>Páginas</td><td>4 (100 / 100 / 99 / 26)</td></tr><tr><td>Posts únicos</td><td>325</td></tr>
+<tr><td><code>total_count</code> da API</td><td>335</td></tr><tr><td>Cobertura</td><td>97% (325 de 335)</td></tr></table>
+<p>Não force o número a fechar: registre a divergência no <code>stats</code> e nas notas.</p>
+<div class="note"><b>Mês de salvamento não existe.</b> O filtro <code>--since/--until</code> é pela data em que você salvou, mas a resposta só traz a data de <b>criação</b> do post. "Salvos em 2026" inclui posts criados em 2025.</div>
+
+<h2 id="etapa-2">Etapa 2 · Resumo compacto por post</h2>
+<p>A coleta grava <b>uma linha por post</b> em <code>saved-AAAA-summary.json</code>. Todas as etapas seguintes leem esse arquivo, não a API.</p>
+<table><tr><th>Campo</th><th>Uso depois</th></tr>
+<tr><td><code>username</code></td><td>Ranking de criadores (agregado)</td></tr>
+<tr><td><code>post_creation_time</code></td><td>Agrupamento por mês</td></tr>
+<tr><td><code>post_type</code> / <code>media_type</code></td><td>Agrupamento por formato</td></tr>
+<tr><td><code>is_carousel</code></td><td>Carrossel tem precedência no formato</td></tr>
+<tr><td><code>media_permalink</code></td><td>Link de cada exemplo</td></tr>
+<tr><td><code>like_count</code> / <code>comment_count</code></td><td>Ranking de alcance</td></tr>
+<tr><td><code>hashtags</code></td><td>Nuvem de hashtags, temas</td></tr>
+<tr><td><code>theme</code></td><td>Mapa de temas (Etapa 3)</td></tr>
+<tr><td><code>topic_summary</code></td><td>Apoio interno, <b>não é texto final</b></td></tr></table>
+<pre><code>{
+  "username": "exemplo_conta",
+  "post_creation_time": "2026-12-03 19:10:34",
+  "post_type": "reel",
+  "media_type": "VIDEO",
+  "is_carousel": false,
+  "media_permalink": "https://www.instagram.com/reel/XXXXXXXXXXX/",
+  "like_count": 70,
+  "comment_count": 2,
+  "hashtags": ["#colorpalette", "#packagingdesign", "#design"],
+  "theme": "AI &amp; agents",
+  "topic_summary": "AI &amp; agents: comment color i'll palettes prompt designs"
+}</code></pre>
+<p>Copie curtidas, comentários e hashtags exatamente como vierem. Campo ausente na fonte fica ausente, nunca inventado.</p>
+<h3>Como o <code>topic_summary</code> é gerado</h3>
+<ol>
+<li>Limpe a legenda: sem URLs, hashtags e @menções; pontuação vira espaço; minúsculas.</li>
+<li>Descarte stopwords e palavras com menos de 3 letras; sem repetição.</li>
+<li>Pegue as <b>6 primeiras</b> palavras distintivas.</li>
+<li>Monte <code>"&lt;Tema&gt;: &lt;palavras&gt;"</code>, no máximo 12 palavras.</li>
+</ol>
+<div class="warn"><b>É ruidoso por construção.</b> Use para triagem e para escolher exemplos. Nunca como título de tela.</div>
+
+<h2 id="etapa-3">Etapa 3 · Tema por regras</h2>
+<p>Junte o texto limpo da legenda com as hashtags e percorra a lista <b>na ordem abaixo</b>. O <b>primeiro tema com uma palavra-chave presente vence</b> (first-match). Sem match, o post vai para <code>Other / mixed</code>. A ordem faz parte do método: IA vem antes de Design.</p>
+<table><tr><th>#</th><th>Tema</th><th>Palavras-chave</th></tr>
+<tr><td>1</td><td>AI &amp; agents</td><td>claude, chatgpt, gpt, ai agent, llm, openai, gemini, grok, copilot, prompt, ai tool, artificial intelligence, midjourney, stable diffusion, generative</td></tr>
+<tr><td>2</td><td>Design</td><td>design, figma, icon, typography, font, branding, logo, color palette, packaging, ui, ux, graphic, poster, illustration, 3d design, blender</td></tr>
+<tr><td>3</td><td>Dev &amp; code</td><td>github, code, coding, developer, python, javascript, software, open-source, open source, api, programming, engineer, app, saas, startup, tech</td></tr>
+<tr><td>4</td><td>Video editing &amp; content creation</td><td>video edit, editing, reel, capcut, premiere, creator, content creator, youtube, tiktok, viral, editing tip</td></tr>
+<tr><td>5</td><td>Music</td><td>music, beat, producer, fl studio, sample, song, dj, guitar, piano, spotify, album</td></tr>
+<tr><td>6</td><td>Travel &amp; outdoors</td><td>travel, trilha, hike, trail, beach, praia, viagem, trip, hotel, flight, nature, mountain</td></tr>
+<tr><td>7</td><td>Food &amp; cooking</td><td>food, recipe, burger, restaurant, cooking, chef, pizza, coffee, receita, comida</td></tr>
+<tr><td>8</td><td>Football &amp; sports</td><td>futebol, football, soccer, fifa, escola, prova, gol, jogo, sport, gym, treino, workout, fitness</td></tr>
+<tr><td>9</td><td>Business, money &amp; finance</td><td>money, finance, business, invest, investing, dinheiro, empresa, contabilidade, tax, salary, trabalho, jornada, empreendedor</td></tr>
+<tr><td>10</td><td>Fashion &amp; style</td><td>fashion, outfit, uniqlo, style, menswear, clothes, sneaker, beanie, cap, moda, roupa</td></tr>
+<tr><td>11</td><td>Productivity &amp; life</td><td>productivity, routine, habit, morning, sleep, focus, notion, organize, planner, life hack, dica</td></tr>
+<tr><td>12</td><td>Photography &amp; art</td><td>photo, photography, camera, art, artist, painting, drawing, photo tip</td></tr>
+<tr><td>13</td><td>Mac &amp; Apple / gadgets</td><td>mac, iphone, ipad, apple, ios, finder, macos, watch, gadget</td></tr>
+<tr><td>—</td><td>Other / mixed</td><td>nenhuma das acima</td></tr></table>
+<p><b>Limites que você precisa conhecer:</b></p>
+<ul>
+<li>É substring no texto limpo, sem stemming, sinônimos ou contexto. <code>cap</code> e <code>app</code> casam dentro de outras palavras.</li>
+<li>Stopwords e boa parte das palavras-chave são em inglês: legenda em português classifica pior.</li>
+<li>Cada post recebe <b>um</b> tema. Post multitema perde os secundários.</li>
+<li>No caso real, 66 posts (20%) caíram em <code>Other / mixed</code>. Se o seu passar muito disso, amplie a tabela e rode de novo, em vez de redistribuir na mão.</li>
+</ul>
+
+<h2 id="etapa-4">Etapa 4 · Agregação</h2>
+<p>Um script conta tudo e grava <code>stats-AAAA.json</code>. Nenhuma etapa depois recalcula número "de cabeça".</p>
+<table><tr><th>Agregação</th><th>Como é calculada</th></tr>
+<tr><td>Por mês</td><td>7 primeiros caracteres de <code>post_creation_time</code> (<code>AAAA-MM</code>)</td></tr>
+<tr><td>Por formato</td><td><code>carousel</code> se <code>is_carousel</code>; senão <code>post_type</code>/<code>media_type</code> em minúsculas</td></tr>
+<tr><td>Por criador</td><td>Contador de <code>username</code>, do maior para o menor</td></tr>
+<tr><td>Por hashtag</td><td>Cada hashtag em minúsculas, em todos os posts</td></tr>
+<tr><td>Por tema</td><td>Contador de <code>theme</code></td></tr>
+<tr><td>Mais curtidos</td><td>Linhas com <code>like_count</code> numérico, decrescente</td></tr>
+<tr><td>Recentes / antigos</td><td>Ordenados por <code>post_creation_time</code></td></tr></table>
+<p>Percentual = <code>contagem ÷ total coletado × 100</code>, arredondado na exibição. As somas de uma tela podem fechar em 99% ou 101%: avise no rodapé.</p>
+<pre><code>{
+  "query": { "since": "2026-01-01", "until": "2026-12-04", "sort_order": "desc", "limit_per_page": 100 },
+  "pages_fetched": 4,
+  "posts_collected": 325,
+  "total_count_reported_by_api": 335,
+  "stopped_reason": "pagination complete (has_next_page false)",
+  "complete": true,
+  "by_month_post_creation": { "2026-10": 57 },
+  "by_type": { "reel": 289, "carousel": 26, "post": 10 },
+  "top_hashtags": [["#ai", 20]],
+  "theme_counts": { "Design": 116 }
+}</code></pre>
+<p>As coleções acima estão abreviadas; no arquivo real vêm completas.</p>
+<h3>Números do caso real, para conferir o seu script</h3>
+<table><tr><th>Métrica</th><th>Valor</th></tr>
+<tr><td>Coletados</td><td>325</td></tr>
+<tr><td>Reels / carrosséis / posts</td><td>289 (89%) / 26 (8%) / 10 (3%)</td></tr>
+<tr><td>Mês de pico (criação)</td><td>Outubro, 57</td></tr>
+<tr><td>Set + Out + Nov</td><td>142 (44%)</td></tr>
+<tr><td>Design / IA e agentes / Dev</td><td>116 / 54 / 27 (somam 197, 61%)</td></tr>
+<tr><td>Criadores distintos</td><td>271 (o nº 1 com 7 salvos)</td></tr>
+<tr><td>Hashtag nº 1</td><td>#ai, 20</td></tr></table>
+<p>Por mês de criação em 2026: jan 20, fev 16, mar 25, abr 11, mai 24, jun 24, jul 28, ago 12, set 38, out 57, nov 47, dez 4. Somando os 19 criados em 2025 e salvos em 2026, fecha nos 325.</p>
+
+<h2 id="etapa-5">Etapa 5 · Derivados e exemplos</h2>
+<ul>
+<li><b>Menções a um termo:</b> conte em quantas linhas o termo aparece na legenda original ou nas hashtags (no caso real: 21 posts citam Claude, 9 citam o Japão). Como a legenda não é guardada, rode a busca <b>durante a coleta</b> ou num arquivo intermediário que você descarta depois, e documente em quais campos buscou.</li>
+<li><b>Fases do ano:</b> cruze mês × tema. Foi isso que revelou a virada do caso real: design lidera até outubro (25 contra 18 de IA) e, em novembro, a IA passa na frente (16 contra 9).</li>
+<li><b>Exemplos por tema:</b> para cada tema que vira slide, escolha de 3 a 5 linhas reais, com link e um título curto escrito por você. É aqui que o <code>topic_summary</code> ruidoso é trocado por texto humano.</li>
+</ul>
+<p>Guarde isso junto do <code>stats</code> (por exemplo, um <code>derived.json</code>). A Etapa 6 só pode citar exemplos que estejam nessa lista.</p>
+
+<h2 id="etapa-6">Etapa 6 · Prompts</h2>
+<div class="note"><b>São templates reconstruídos</b> a partir das etapas executadas, prontos para reutilizar, e não a transcrição de prompts internos. O que é literal está nos comandos, no schema e nas regras de classificação. A restrição "use só os dados fornecidos" é a parte mais importante, em todos os três.</div>
+<h3>Template A · Pedido de análise (coleta)</h3>
+<pre><code>Busque TODOS os posts salvos da minha conta no período de
+&lt;AAAA-01-01&gt; a &lt;data da coleta&gt;, em páginas de 100, ordem
+decrescente, até has_next_page ser falso.
+Para cada post, devolva só o resumo compacto: username, data de
+criação, tipo/formato, se é carrossel, permalink, curtidas,
+comentários, hashtags, tema por regra de palavras-chave e um
+resumo de no máximo 12 palavras extraído da legenda.
+Não devolva a legenda completa.
+Ao final, devolva também as agregações: por mês de criação, por
+formato, top criadores, top hashtags, contagem por tema, 5 mais
+recentes, 5 mais antigos do ano e 10 mais curtidos.
+Se houver 429, pare e reporte o que já coletou. Se o total
+coletado divergir do total reportado pela API, reporte os dois.</code></pre>
+<h3>Template B · Síntese e persona</h3>
+<pre><code>A partir apenas do stats e dos exemplos anexados, responda:
+1. Qual é o formato dominante e com que percentual?
+2. Qual é o mês de pico e quanto o trimestre de pico concentra?
+3. Quais são os 3 temas dominantes e quanto somam juntos?
+4. O salvamento é concentrado em poucos criadores ou disperso?
+   Use nº de criadores distintos e a contagem do criador nº 1.
+5. Que mudança de tema aparece no cruzamento mês × tema?
+6. Proponha 3 títulos de persona para esta pessoa, cada um
+   justificado por um número do stats.
+Não invente número, criador, hashtag ou post que não esteja nos
+dados anexados. Se um dado não existir, escreva "sem dado".</code></pre>
+<p>No caso real, a persona escolhida foi <b>"O curador de ferramentas"</b>: 61% em Design + IA + Dev e 271 criadores distintos, com o nº 1 tendo só 7 salvos.</p>
+<h3>Template C · Geração dos slides</h3>
+<pre><code>Transforme o stats e os exemplos anexados em uma retrospectiva
+estilo Wrapped de &lt;N&gt; slides verticais. Devolva um Markdown, um
+bloco por slide, sempre com estes campos:
+kicker, título, número de destaque, texto principal, texto de
+apoio e dados (tabela ou lista).
+
+Estrutura obrigatória:
+- capa e tamanho da coleção;
+- um agrupamento por slide, nesta ordem: formato, mês, mapa de
+  temas, um slide para cada um dos 3 temas dominantes, criadores,
+  hashtags, alcance (mais curtidos), temas fora do trabalho,
+  linha do tempo em fases, persona e fechamento com tabela-resumo;
+- um apêndice com os 25 salvos mais recentes (data, criador,
+  título curto, tipo, tags e link).
+
+Regras:
+- Todo número vem do stats anexado, copiado sem recalcular.
+- Todo post citado vem da lista de exemplos, com username e link.
+- Escreva títulos curtos e diretos, em segunda pessoa.
+- Avise no rodapé: o agrupamento por mês usa a data de criação
+  do post, não a data em que foi salvo.</code></pre>
+
+<h2 id="etapa-7">Etapa 7 · Conteúdo e renderização</h2>
+<p>O entregável é um <b>Markdown de conteúdo</b>, não o HTML. Cada slide vira um bloco com campos nomeados (kicker, título, número de destaque, texto principal, texto de apoio, dados), para que qualquer pessoa monte o HTML, o vídeo ou os stories por fora.</p>
+<p>No caso real são 15 slides (capa, coleção, formato, mês, mapa de temas, três de tema, criadores, hashtags, alcance, respiro, fases, persona, fechamento) e cinco apêndices. Só depois do Markdown aprovado entra a renderização: stories verticais, um slide por tela, avanço automático de 6 s e barra de progresso. Se um filtro mostra uma contagem, ela tem que bater com as linhas exibidas.</p>
+
+<h2 id="etapa-8">Etapa 8 · Validação antes de publicar</h2>
+<p>Rode esta lista sobre o Markdown final, comparando com o <code>stats</code>. O que falhar volta para a etapa indicada.</p>
+<ul style="list-style:none;padding-left:0">
+<li>☐ A soma dos formatos é igual ao total coletado? (Etapa 4)</li>
+<li>☐ A soma dos temas é igual ao total, incluindo <code>Other / mixed</code>? (Etapa 3)</li>
+<li>☐ A soma dos meses, incluindo os criados no ano anterior, é igual ao total? Caso real: 306 + 19 = 325. (Etapa 4)</li>
+<li>☐ Todo percentual confere com <code>contagem ÷ total</code>, tolerância de 1 ponto? (Etapa 4)</li>
+<li>☐ Todo post citado existe no summary, com username e link iguais? (Etapa 5)</li>
+<li>☐ Nenhum título de tela veio de um <code>topic_summary</code> bruto? (Etapa 2)</li>
+<li>☐ O rodapé explica que "por mês" é mês de criação, não de salvamento? (Etapa 1)</li>
+<li>☐ A cobertura está declarada quando coletado ≠ reportado? Caso real: 325 de 335. (Etapa 1)</li>
+<li>☐ <b>Você não misturou amostra com base completa?</b></li>
+</ul>
+<div class="note"><b>O erro real deste projeto:</b> a primeira versão visual foi montada só com os 25 salvos mais recentes. Mostrava 76% de reels e novembro como pico. A base completa mostra 89% de reels e outubro como pico. As duas estavam "certas" para as suas bases, e só uma servia para a retrospectiva do ano. Antes de publicar, confirme qual é a base de cada número na tela.</div>
+
+<h2 id="adaptar">Adaptando para o seu repositório</h2>
+<p>Fora do ambiente do Muse, só a Etapa 1 muda. As etapas 2 a 8 dependem apenas do schema do resumo. Parametrize ano, datas, tamanho de página e a tabela de temas, sem data, username ou ID fixo no código.</p>
+<table><tr><th>No pipeline original</th><th>No seu projeto</th></tr>
+<tr><td><code>instagram-cli accounts</code></td><td>Login ou exportação da sua ferramenta</td></tr>
+<tr><td><code>instagram-cli saved-posts</code></td><td>Endpoint ou arquivo com os seus salvos</td></tr>
+<tr><td><code>&lt;user_own_fbid&gt;</code></td><td>ID da conta, lido de variável de ambiente</td></tr></table>
+
+<h2 id="limites">Limitações conhecidas</h2>
+<ul>
+<li><b>Não existe mês de salvamento.</b> A linha do tempo é por data de criação do post (no caso real, 19 dos 325 foram criados em 2025).</li>
+<li><b>A coleta pode vir incompleta sem erro.</b> 325 de 335 (97%). Trate <code>posts_collected</code> e <code>total_count_reported_by_api</code> como fatos separados.</li>
+<li><b>Tema é aproximação por regra,</b> com viés da ordem da tabela e 20% em <code>Other / mixed</code>. Numa v2, classifique com modelo de linguagem sobre o resumo e guarde a confiança.</li>
+<li><b>Carrossel tem precedência sobre o tipo.</b> Um carrossel de vídeos conta como carrossel, não como reel. Documente a sua escolha.</li>
+<li><b>Curtidas e comentários são dos posts,</b> não da pessoa: medem o quanto o que você salvou viralizou.</li>
+<li><b>Dezembro é parcial</b> se a coleta for antes do fim do ano.</li>
+<li><b>O pipeline não lê o conteúdo visual.</b> Só legenda, hashtags, metadados e contadores.</li>
+</ul>
+
+<h2 id="arquivos">O que vai para o repositório público</h2>
+<table><tr><th>Arquivo</th><th>Etapa</th><th>Público?</th></tr>
+<tr><td><code>saved-AAAA-summary.json</code></td><td>2–3</td><td>Não, sem revisão e anonimização</td></tr>
+<tr><td><code>stats-AAAA.json</code></td><td>4</td><td>Sim, é o agregado</td></tr>
+<tr><td>Notas de derivados</td><td>5</td><td>Sim, revisadas</td></tr>
+<tr><td><code>retrospectiva-AAAA-conteudo.md</code></td><td>7</td><td>Sim, é o entregável</td></tr>
+<tr><td>HTML, stories ou vídeo</td><td>depois da 7</td><td>Sim, é só renderização</td></tr></table>
+
+</main>
+<footer><div class="wrap">Guia do fluxo Muse · parte do projeto <a href="../">Retrospectiva</a> (Neosfera, MIT). Fluxo independente do pipeline local do WhatsApp.</div></footer>
+</body>
+</html>

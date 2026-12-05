@@ -76,6 +76,12 @@ python3 -m retrospectiva contatos ~/Downloads/contatos.vcf --abrir
 
 O resultado é um único `.html` em `saida/`, que roda offline. Pause no story e tire print, ou use **Tela cheia** e grave a tela.
 
+## Fluxo alternativo: salvos do Instagram via Muse
+
+É um caminho **separado** do pipeline acima, com outra fonte e outra técnica: os posts salvos são coletados pelo Muse (Meta), recebem tema por regras, são contados por código e só no fim viram slides estilo Wrapped. Não usa `python3 -m retrospectiva` e **passa pela nuvem**, ao contrário do fluxo local.
+
+Guia completo (8 etapas, schema, regras de tema, prompts e checklist de validação): [`docs/muse/`](docs/muse/index.html) ou [neosferabr.github.io/retrospectiva/muse](https://neosferabr.github.io/retrospectiva/muse/).
+
 ## Os 7 stories
 
 Todo mood conta a mesma história, nesta ordem, e cada story tem um contrato: os dados de que precisa, o mínimo para aparecer e o plano B.
