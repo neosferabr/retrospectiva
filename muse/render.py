@@ -58,7 +58,8 @@ body{display:grid;place-items:center}
 .nav{position:absolute;inset:0;display:flex;z-index:8}.nav div{flex:1}.nav div:first-child{flex:.35}
 .hud{position:absolute;bottom:3cqw;left:0;right:0;text-align:center;font:600 2.6cqw ui-monospace,Menlo,monospace;color:#fff;opacity:.5;z-index:9;pointer-events:none;letter-spacing:.08em}
 .btn{position:absolute;top:6.6cqw;right:3.4cqw;z-index:10;border:0;background:#0006;color:#fff;border-radius:9cqw;padding:1.2cqw 3cqw;font:700 2.8cqw ui-monospace,Menlo,monospace;cursor:pointer}
-.vid .hud,.vid .btn{display:none}
+.vid .hud,.vid .btn,.vid .share{display:none}
+.share{position:absolute;left:50%;transform:translateX(-50%);bottom:8cqw;z-index:10;border:0;background:#fff;color:#1C1A24;border-radius:9cqw;padding:2.6cqw 6cqw;font:900 4cqw system-ui,sans-serif;cursor:pointer;box-shadow:0 1.5cqw 0 #0005;display:none}.share.on{display:block;animation:up .6s 1.2s both}
 @media(prefers-reduced-motion:reduce){.sl *{animation-duration:.01s!important;animation-delay:0s!important}.mq{animation:none}}
 """
 
@@ -101,11 +102,28 @@ hashtags(d){return head(d,false)+rank(d.dados)+foot(d)},
 persona(d){const a=d.extra.arquetipo;return shapes(2)+`<div class="kick up" ${dly(0,0,.05)}>${E(d.kicker)}</div><div class="card"><div style="color:var(--bgc)">${glyph(a)}</div><div class="tit" style="--ts:${Math.min(10.5,tsize(d.titulo)*1.3)}cqw;color:#1C1A24;overflow-wrap:normal;hyphens:manual">${E(d.titulo)}</div><div style="font-size:3.6cqw;line-height:1.35;color:#555">${E(d.texto)}</div></div><div class="apo up" style="--d:1">${E(d.apoio)}</div>`},
 fechamento(d){return shapes(0)+`<div class="kick up" ${dly(0,0,.05)}>${E(d.kicker)}</div><div class="tit up" style="--d:.2;--ts:11cqw">${E(d.titulo)}</div><div class="tiles">`+d.dados.map((r,i)=>`<div class="tile pop" ${dly(i,.12,.5)}><b>${E(typeof r[1]==="number"?fmt(r[1]):r[1])}</b><span>${E(r[0])}</span></div>`).join("")+`</div><div class="txt up" style="--d:1.2">${E(d.texto)}</div><div class="apo up" style="--d:1.3">${E(d.apoio)}</div>`},
 generico(d){const t=d.id.startsWith("tema:");const ch=t&&d.extra.sinais?`<div class="chips">`+d.extra.sinais.map((s,i)=>`<span class="chip pop" ${dly(i,.1,.9)}>#${E(s)}</span>`).join("")+`</div>`:"";return shapes(1)+head(d,d.destaque!=="")+ch+(t?`<div class="txt up" style="--d:.7">${E(d.texto)}</div>`:foot(d))+(d.dados.length&&!t?rank(d.dados):"")}};
+function wrap(c,t,x,y,w,lh){const ws=t.split(" ");let l="";for(const w_ of ws){const k=l?l+" "+w_:w_;if(c.measureText(k).width>w&&l){c.fillText(l,x,y);y+=lh;l=w_}else l=k}c.fillText(l,x,y);return y+lh}
+function glyph2(c,a,x,y,S){c.save();c.translate(x,y);c.scale(S/100,S/100);const cr=(cx,cy,r,o)=>{c.globalAlpha=o||1;c.beginPath();c.arc(cx,cy,r,0,7);c.fill()},rr=(a_,b,w,h,r,o)=>{c.globalAlpha=o||1;c.beginPath();c.roundRect(a_,b,w,h,r);c.fill()},pt=(d,o)=>{c.globalAlpha=o||1;c.fill(new Path2D(d))};
+ ({especialista:()=>cr(50,50,40),dupla:()=>{cr(36,50,28);cr(64,50,28,.6)},ecletico:()=>{cr(30,34,18);rr(52,18,32,32,6);pt("M50 90 30 58h40z")},ondas:()=>pt("M5 60q15-40 30 0t30 0 30 0v30H5z"),feed_noturno:()=>pt("M70 20a32 32 0 1 0 12 56A38 38 0 0 1 70 20z"),fiel_ao_formato:()=>rr(30,8,40,84,8),equilibrado:()=>{rr(10,44,80,12,6);cr(50,50,12)},foco_unico:()=>{cr(50,50,40,.35);cr(50,50,14)}}[a]||(()=>{rr(14,14,72,72,14,.35);rr(34,34,32,32,8)}))();c.restore()}
+async function cartao(){const d=D.slides.find(x=>x.id==="persona"),cp=D.slides[0],i=D.slides.indexOf(d),el=SL[i],st=getComputedStyle(el);
+ const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#1C1A24");g.addColorStop(1,"#5A3CF0");c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle="#FF2E93";c.globalAlpha=.35;c.beginPath();c.arc(W-100,160,380,0,7);c.fill();c.fillStyle="#FFE600";c.globalAlpha=.25;c.beginPath();c.arc(60,H-220,320,0,7);c.fill();c.globalAlpha=1;
+ c.fillStyle="#fff";c.font="700 40px ui-monospace,Menlo,monospace";c.textBaseline="alphabetic";c.fillText("MEUS SALVOS DE "+D.ano,90,170);
+ c.save();c.translate(W/2,H/2+10);c.rotate(-.04);c.fillStyle="#FFE600";c.beginPath();c.roundRect(-440,-560+36,880,1010,70);c.fill();c.fillStyle="#fff";c.beginPath();c.roundRect(-440,-560,880,1010,70);c.fill();
+ c.fillStyle="#5A3CF0";glyph2(c,d.extra.arquetipo,-330,-470,230);
+ c.fillStyle="#1C1A24";let fs=104,ttl=d.titulo;c.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;while(fs>56&&c.measureText(ttl.split(" ").sort((a,b)=>b.length-a.length)[0]).width>760){fs-=4;c.font=`900 ${fs}px "Arial Black",Impact,sans-serif`}
+ let y=wrap(c,ttl,-360,-120,760,fs*1.04);c.fillStyle="#555";c.font="500 44px system-ui,sans-serif";wrap(c,d.texto,-360,y+20,760,58);c.restore();
+ c.fillStyle="#fff";c.font="900 56px \"Arial Black\",Impact,sans-serif";c.fillText(fmt(cp.destaque.replace(/\./g,""))+" posts salvos",90,H-170);c.globalAlpha=.7;c.font="600 34px system-ui,sans-serif";c.fillText("Contado por código, nada enviado a ninguém.",90,H-110);
+ const blob=await new Promise(r=>cv.toBlob(r,"image/png")),f=new File([blob],"persona-salvos.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="persona-salvos.png";a.click()}
+$(".share").addEventListener("click",e=>{e.stopPropagation();cartao()});
 const F=$(".f"),STG=$(".stg"),PRG=$(".prog");let cur=-1,t0=0,paused=false,acc=0,raf;
 D.slides.forEach((d,i)=>{const p=PAL[i%PAL.length],el=document.createElement("section");el.className="sl";el.style.cssText=`--bg:${p[0]};--fg:${p[1]};--ac:${p[2]};--bgc:${p[1]==="#fff"?"#5A3CF0":p[2]}`;el.innerHTML=(B[d.id]||B.generico)(d);STG.appendChild(el);PRG.insertAdjacentHTML("beforeend","<i><b></b></i>")});
 const SL=[...document.querySelectorAll(".sl")],PB=[...PRG.querySelectorAll("b")];
 function countUp(el){const raw=el.dataset.n;if(!raw)return;const pct=raw.endsWith("%"),to=parseFloat(raw.replace(/\./g,"").replace(",","."));if(isNaN(to))return;const t=performance.now();(function s(n){const k=Math.min(1,(n-t)/1100),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=fmt(v)+(pct?"%":"");if(k<1&&SL[cur].contains(el))requestAnimationFrame(s)})(t)}
-function show(i){if(i<0)i=0;if(i>=SL.length){document.body.dataset.fim=1;acc=DUR;return}cur=i;acc=0;SL.forEach((s,k)=>{s.classList.remove("on");if(k===i){void s.offsetWidth;s.classList.add("on")}});PB.forEach((b,k)=>b.style.width=k<i?"100%":"0");SL[i].querySelectorAll("[data-n]").forEach(countUp);$(".hud").textContent=`${i+1} / ${SL.length}`;document.body.style.setProperty("--x",1);$(".bgblur").style.background=getComputedStyle(SL[i]).getPropertyValue("--bg");if(i===SL.length-1)last=performance.now()}
+function show(i){if(i<0)i=0;if(i>=SL.length){document.body.dataset.fim=1;acc=DUR;return}cur=i;acc=0;SL.forEach((s,k)=>{s.classList.remove("on");if(k===i){void s.offsetWidth;s.classList.add("on")}});PB.forEach((b,k)=>b.style.width=k<i?"100%":"0");SL[i].querySelectorAll("[data-n]").forEach(countUp);$(".share").classList.toggle("on",D.slides[i].id==="persona");$(".hud").textContent=`${i+1} / ${SL.length}`;document.body.style.setProperty("--x",1);$(".bgblur").style.background=getComputedStyle(SL[i]).getPropertyValue("--bg");if(i===SL.length-1)last=performance.now()}
 let last=performance.now();
 function tick(n){const dt=n-last;last=n;if(!paused&&cur>=0&&!document.body.dataset.fim){acc+=dt;PB[cur].style.width=Math.min(100,100*acc/DUR)+"%";if(acc>=DUR){if(cur>=SL.length-1){document.body.dataset.fim=1}else show(cur+1)}}raf=requestAnimationFrame(tick)}
 $(".nav").addEventListener("pointerdown",e=>{paused=true;$(".nav").dataset.x=e.clientX;$(".nav").dataset.t=performance.now()});
@@ -124,5 +142,5 @@ def html(slides, ano) -> str:
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f"<title>Seus salvos de {escape(str(ano))}</title><style>{CSS}</style></head><body>"
             '<div class="bgblur"></div><div class="f"><div class="stg"></div><div class="prog"></div>'
-            '<button class="btn" type="button">↻ rever</button><div class="nav"><div></div><div></div></div><div class="hud"></div></div>'
+            '<button class="btn" type="button">↻ rever</button><button class="share" type="button">⬇ baixar cartão da persona</button><div class="nav"><div></div><div></div></div><div class="hud"></div></div>'
             f"<script>{js}</script></body></html>")
