@@ -130,6 +130,21 @@ class MuseTests(unittest.TestCase):
         main([str(arq), "--saida", str(saida), "--rotulos", str(rf)])
         self.assertIn("Minha cozinha", (saida / "conteudo.md").read_text(encoding="utf-8"))
 
+    def test_arquivo_unico_roda_isolado_e_igual_ao_modulo(self):
+        import subprocess, sys
+        from muse import empacotar
+        arq = Path(self.tmp.name) / "comida.json"
+        iso = Path(self.tmp.name) / "iso"; iso.mkdir()
+        dest = iso / "muse_retrospectiva.py"
+        dest.write_text(empacotar.construir(), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", str(dest), str(arq), "--saida", str(iso / "r")],
+                           cwd=iso, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        mod = Path(self.tmp.name) / "mod"
+        main([str(arq), "--saida", str(mod)])
+        self.assertEqual((iso / "r/stats.json").read_text(), (mod / "stats.json").read_text())
+        self.assertTrue((iso / "r/retrospectiva.html").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

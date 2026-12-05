@@ -93,7 +93,7 @@ def calcular(posts, cfg, rotulos=None, ano=None) -> dict:
         "criadores_distintos": len(criadores),
         "criador_1_posts": criadores.most_common(1)[0][1] if criadores else 0,
         "posts_com_hashtag": sum(1 for c in d["originais"] if c),
-        "hashtags_top": [[k, v] for k, v in hashtags.most_common(30)],
+        "hashtags_top": [[k, v] for k, v in sorted(hashtags.items(), key=lambda kv: (-kv[1], kv[0]))[:30]],
         "curtidas_disponiveis": len(curt),
         "curtidas_top": curt[:10],
         "curtidas_mediana": curt[len(curt) // 2] if curt else None,

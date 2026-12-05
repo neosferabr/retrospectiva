@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .carregar import carregar
 from .metricas import calcular
+from .render import html
 from .slides import montar
 
 CONFIG = Path(__file__).with_name("config.json")
@@ -61,17 +62,20 @@ def main(argv=None):
     st = calcular(posts, cfg, rot, a.ano)
     slides, pulados, pr = montar(st, posts, cfg, a.termo, a.cobertura)
 
+    fmt = next(iter(st["formato"]))
+    pico = max(st["mes"], key=lambda k: (st["mes"][k], k)) if st["mes"] else "sem dado"
     pub = {k: v for k, v in st.items() if not k.startswith("_")}
     pub.update(persona=pr, slides=[s["id"] for s in slides], pulados=pulados)
     out = Path(a.saida); out.mkdir(parents=True, exist_ok=True)
     (out / "stats.json").write_text(json.dumps(pub, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "conteudo.md").write_text(_md(slides, pulados, pr, st), encoding="utf-8")
+    (out / "retrospectiva.html").write_text(html(slides, st["ano"]), encoding="utf-8")
     (out / "rotulos.json").write_text(json.dumps(
         {t["semente"]: t["rotulo"] for t in st["temas"]}, ensure_ascii=False, indent=2), encoding="utf-8")
     if a.json:
         print(json.dumps(pub, ensure_ascii=False, indent=2))
     else:
-        print(f"{len(slides)} slides · persona: {pr['titulo']} · {out}/conteudo.md")
+        print(f"{len(slides)} slides · persona: {pr['titulo']} · formato: {fmt} · pico: {pico} · {out}/retrospectiva.html")
         if st["revisar_temas"]:
-            print("Atenção: muitos posts ficaram sem tema claro. Revise os rótulos em rotulos.json e rode de novo com --rotulos.")
+            print("Obs.: parte dos posts ficou sem tema claro; se quiser, renomeie os temas em rotulos.json e rode de novo com --rotulos.")
     return 0

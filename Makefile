@@ -1,4 +1,4 @@
-.PHONY: teste exemplos site muse-exemplos
+.PHONY: teste exemplos site muse-exemplos muse-bundle
 
 teste:
 	python3 -m unittest discover -s tests
@@ -20,3 +20,6 @@ site: exemplos
 # Perfis fictícios do fluxo Muse (para testar a adaptação a cada contexto)
 muse-exemplos:
 	python3 exemplos/muse_perfis.py exemplos/dados/muse
+
+muse-bundle:
+	python3 -m muse.empacotar
