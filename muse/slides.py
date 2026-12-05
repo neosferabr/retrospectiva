@@ -68,7 +68,7 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
     ano = st["ano"]
 
     def add(**k):
-        k.setdefault("apoio", ""); k.setdefault("dados", []); slides.append(k)
+        k.setdefault("apoio", ""); k.setdefault("dados", []); k.setdefault("extra", {}); slides.append(k)
 
     def pula(i, motivo):
         pulados.append({"slide": i, "motivo": motivo})
@@ -79,7 +79,8 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
     if cobertura:
         apoio.append(f"Cobertura: {cobertura}.")
     add(id="capa", kicker=f"Seus salvos de {ano}", titulo=f"{f(n)} posts salvos", destaque=f(n),
-        texto="Sua coleção, contada por código a partir do resumo que você trouxe.", apoio=" ".join(apoio))
+        texto="Sua coleção, contada por código a partir do resumo que você trouxe.", apoio=" ".join(apoio),
+        extra={"marquee": [k for k, _ in st["hashtags_top"][:14]]})
 
     fmt, qtd = next(iter(st["formato"].items()))
     p = 100 * qtd / n
@@ -107,7 +108,8 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
         add(id="ritmo", kicker="Ritmo", destaque=faixa, titulo=f"Seus posts salvos chegam mais de {faixa}",
             texto=f"E o dia mais forte é {DIAS[dia]}.",
             apoio="Hora e dia são da criação do post, não do momento em que você salvou.",
-            dados=[[k, v] for k, v in faixas.items()])
+            dados=[[k, v] for k, v in faixas.items()],
+            extra={"hora": [st["hora"].get(h, 0) for h in range(24)], "dia": [st["dia_da_semana"].get(d, 0) for d in range(7)], "dia_nomes": DIAS})
     else:
         pula("ritmo", "hora indisponível em boa parte dos posts")
 
@@ -132,7 +134,8 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
     for t in dest:
         add(id=f"tema:{t['semente']}", kicker="Tema", destaque=f"{t['pct']:.0f}%", titulo=t["rotulo"],
             texto=f"{f(t['posts'])} dos seus salvos são sobre {t['rotulo']}.",
-            apoio="Hashtags que formam este tema: " + ", ".join("#" + s for s in t["sinais"]) + ".")
+            apoio="Hashtags que formam este tema: " + ", ".join("#" + s for s in t["sinais"]) + ".",
+            extra={"sinais": t["sinais"], "posts": t["posts"]})
     pode_ecletico = st["tematicos_pct"] >= cfg["tematicos_min_pct"] and st["n_efetivo_temas"] >= cfg["persona"]["ecletico_n_efetivo"] / 2
     if st["temas"] and not dest and pode_ecletico:
         add(id="tudo_um_pouco", kicker="Tema", destaque=f"{st['n_efetivo_temas']:.0f}", titulo="Você é de tudo um pouco",
@@ -189,7 +192,7 @@ def montar(st, posts, cfg, termo=None, cobertura=None):
 
     pr = persona(st, cfg)
     add(id="persona", kicker="Sua persona", destaque="", titulo=pr["titulo"], texto=f"Porque {pr['porque']}.",
-        apoio="Calculada por regra sobre os seus números. Pode ser renomeada.")
+        apoio="Calculada por regra sobre os seus números. Pode ser renomeada.", extra={"arquetipo": pr["arquetipo"]})
 
     add(id="fechamento", kicker="Resumo", destaque=f(n), titulo=f"Seu {ano} em salvos",
         texto="Todos os números vêm de contagem. Nenhum veio de um modelo de linguagem.",
