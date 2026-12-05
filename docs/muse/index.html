@@ -201,21 +201,16 @@ li{margin:4px 0}a{color:var(--accent)}footer{padding:48px 0;color:var(--muted);f
 <tr><td>demais casos</td><td>Equilibrado entre {tema 1} e {tema 2}</td></tr></table>
 <p>As regras de tema só valem quando pelo menos 25% dos posts têm tema. Todo texto traz o número que justifica a escolha.</p>
 
-<h3>O prompt único (cole no Muse)</h3>
-<p>Anexe <a href="muse_retrospectiva.py"><code>muse_retrospectiva.py</code></a> e cole isto. Não há mais nada a enviar de volta, nem a renomear:</p>
+<h3>Prompt para o Muse (só coleta)</h3>
+<p>Testado: o Muse devolve o JSON, mas <b>não executa scripts anexados nem entrega arquivos gerados</b>. Ele só coleta. Cole isto:</p>
 <pre><code>Busque TODOS os meus posts salvos do Instagram do ano atual, em páginas de
 100, até has_next_page ser falso (se houver 429, pare e use o que já coletou).
-Deduplique por media_id. Para cada post guarde SÓ: media_id,
+Deduplique por media_id. Para cada post devolva SÓ: media_id,
 post_creation_time, post_type, media_type, is_carousel, like_count,
 comment_count, hashtags e creator_id (número sequencial anônimo; nada de
-username, link, legenda ou tema). Salve em resumo.json.
-Depois rode: python3 muse_retrospectiva.py resumo.json --saida retrospectiva
---cobertura "&lt;coletados&gt; de &lt;total_count&gt;"
-Entregue o arquivo retrospectiva/retrospectiva.html e escreva 3 linhas: a
-persona, o formato dominante e o mês de pico, copiadas da saída do comando.
-Não invente números e não mostre @ de ninguém.</code></pre>
-<p>Não peça tema ao Muse: o tema é descoberto pelo script, a partir das hashtags, em qualquer assunto e idioma. Renomear temas (<code>rotulos.json</code>) é opcional e só vale depois.</p>
-<p>O arquivo único é gerado por <code>make muse-bundle</code> e testado contra o módulo: a saída é idêntica.</p>
+username, link, legenda ou tema). Entregue um JSON e diga: coletados × total_count.</code></pre>
+<p>Depois, com o JSON salvo, um comando gera o HTML: <code>python3 muse_retrospectiva.py resumo.json --saida retrospectiva --cobertura "&lt;coletados&gt; de &lt;total&gt;"</code>. O <a href="muse_retrospectiva.py">arquivo único</a> usa só a biblioteca padrão e roda offline.</p>
+<p>Não peça tema ao Muse: o tema é descoberto pelo script, a partir das hashtags. Renomear temas (<code>rotulos.json</code>) é opcional.</p>
 
 <h2 id="etapa-7">Etapa 7 · Conteúdo e renderização</h2>
 <p>O entregável é um <b>Markdown de conteúdo</b>, não o HTML. Cada slide vira um bloco com campos nomeados (kicker, título, número de destaque, texto principal, texto de apoio, dados), para que qualquer pessoa monte o HTML, o vídeo ou os stories por fora.</p>
