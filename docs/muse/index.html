@@ -209,7 +209,8 @@ Deduplique por media_id. Para cada post devolva SÓ: media_id,
 post_creation_time, post_type, media_type, is_carousel, like_count,
 comment_count, hashtags e creator_id (número sequencial anônimo; nada de
 username, link, legenda ou tema). Entregue um JSON e diga: coletados × total_count.</code></pre>
-<p>Depois, com o JSON salvo, um comando gera o HTML: <code>python3 muse_retrospectiva.py resumo.json --saida retrospectiva --cobertura "&lt;coletados&gt; de &lt;total&gt;"</code>. O <a href="muse_retrospectiva.py">arquivo único</a> usa só a biblioteca padrão e roda offline.</p>
+<p><b>Sem terminal:</b> abra <a href="abrir.html">a página de geração</a> e solte o JSON nela. Roda no seu navegador, nada é enviado.</p>
+<p>Ou, com o JSON salvo, um comando gera o HTML: <code>python3 muse_retrospectiva.py resumo.json --saida retrospectiva --cobertura "&lt;coletados&gt; de &lt;total&gt;"</code>. O <a href="muse_retrospectiva.py">arquivo único</a> usa só a biblioteca padrão e roda offline.</p>
 <p>Não peça tema ao Muse: o tema é descoberto pelo script, a partir das hashtags. Renomear temas (<code>rotulos.json</code>) é opcional.</p>
 
 <h2 id="etapa-7">Etapa 7 · Conteúdo e renderização</h2>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerar retrospectiva dos salvos · Muse</title>
+<style>
+:root{--bg:#F2F1EE;--surface:#fff;--fg:#1C1A24;--muted:#615D6E;--line:#DCD9E2;--accent:#5A3CF0}
+@media(prefers-color-scheme:dark){:root{--bg:#111017;--surface:#1A1922;--fg:#EEECF4;--muted:#A29EAF;--line:#2C2A37;--accent:#A496FF}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 ui-sans-serif,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 20px 60px}a{color:var(--accent)}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.03em;margin:24px 0 10px}
+.drop{border:2px dashed var(--line);border-radius:16px;background:var(--surface);padding:34px 20px;text-align:center;margin:22px 0;cursor:pointer}
+.drop.on{border-color:var(--accent)}input[type=text]{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:12em}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+.muted{color:var(--muted);font-size:15px}#status{margin:14px 0;font-weight:600}
+iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:14px;background:#000;margin-top:16px}
+</style>
+</head>
+<body><div class="wrap">
+<a href="./">← Guia do fluxo Muse</a>
+<h1>Gere a retrospectiva dos seus salvos</h1>
+<p class="muted">Solte aqui o JSON que o Muse devolveu. A análise roda <b>no seu navegador</b>: o JSON não é enviado a nenhum servidor. Só o ambiente Python (Pyodide) é baixado de uma CDN na primeira vez.</p>
+<label class="muted">Cobertura (opcional) <input id="cob" type="text" placeholder="325 de 335"></label>
+<div class="drop" id="drop">Arraste o <b>.json</b> aqui ou clique para escolher<input id="arq" type="file" accept=".json,application/json" hidden></div>
+<div id="status" role="status"></div>
+<pre id="log" class="muted" style="white-space:pre-wrap"></pre>
+<div id="saida" hidden>
+  <button id="baixar">Baixar retrospectiva.html</button>
+  <iframe id="quadro" title="Retrospectiva"></iframe>
+</div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let pyodide, html = "";
+const status = t => $("status").textContent = t;
+
+async function pronto() {
+  if (!pyodide) {
+    status("Carregando o ambiente Python (só na primeira vez)…");
+    pyodide = await loadPyodide();
+    const codigo = await (await fetch("muse_retrospectiva.py")).text();
+    pyodide.FS.writeFile("/muse_retrospectiva.py", codigo);
+  }
+  return pyodide;
+}
+
+async function gerar(arquivo) {
+  $("saida").hidden = true; $("log").textContent = "";
+  try {
+    const texto = await arquivo.text();
+    JSON.parse(texto);
+    const py = await pronto();
+    status("Gerando…");
+    py.FS.writeFile("/resumo.json", texto);
+    py.globals.set("cob", $("cob").value.trim());
+    const out = await py.runPythonAsync(`
+import sys, io, runpy, os, shutil
+shutil.rmtree("/retro", ignore_errors=True)
+sys.argv = ["muse_retrospectiva.py", "/resumo.json", "--saida", "/retro"] + (["--cobertura", cob] if cob else [])
+buf = io.StringIO(); antigo = sys.stdout; sys.stdout = buf
+codigo = 0
+try:
+    runpy.run_path("/muse_retrospectiva.py", run_name="__main__")
+except SystemExit as e:
+    codigo = e.code or 0
+finally:
+    sys.stdout = antigo
+buf.getvalue() + "\\n[codigo=%s]" % codigo
+`);
+    $("log").textContent = out.replace(/\n\[codigo=0\]$/, "");
+    if (!out.includes("[codigo=0]")) { status("Não foi possível gerar (veja a mensagem abaixo)."); return; }
+    html = py.FS.readFile("/retro/retrospectiva.html", {encoding: "utf8"});
+    $("quadro").srcdoc = html; $("saida").hidden = false;
+    status("Pronto.");
+  } catch (e) { status("Erro: " + e.message); }
+}
+
+$("drop").addEventListener("click", () => $("arq").click());
+$("arq").addEventListener("change", e => e.target.files[0] && gerar(e.target.files[0]));
+["dragover","dragenter"].forEach(n => $("drop").addEventListener(n, e => { e.preventDefault(); $("drop").classList.add("on"); }));
+["dragleave","drop"].forEach(n => $("drop").addEventListener(n, e => { e.preventDefault(); $("drop").classList.remove("on"); }));
+$("drop").addEventListener("drop", e => e.dataTransfer.files[0] && gerar(e.dataTransfer.files[0]));
+$("baixar").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"})); a.download = "retrospectiva.html"; a.click();
+});
+</script>
+</div></body></html>
